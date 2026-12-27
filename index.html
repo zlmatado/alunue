@@ -3,232 +3,709 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AlunUÉ — Protótipo Funcional &amp; Avaliação de Usabilidade (Fase 3 | IPM)</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Inter Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-                    colors: {
-                        navy: '#0F172A',
-                        brand: '#2563EB',
-                        ue: '#7C1D26'
-                    }
-                }
-            }
-        }
-    </script>
+    <title>Teste Piloto — Protótipo AlunUÉ (Universidade de Évora)</title>
     <style>
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background-color: #F1F5F9;
-            color: #0F172A;
+        /* =====================================================================
+           DESIGN TOKENS & BASE STYLES (100% SELF-CONTAINED, ZERO DEPENDENCIES)
+           ===================================================================== */
+        :root {
+            --bg-page: #F8FAFC;
+            --surface: #FFFFFF;
+            --surface-muted: #F1F5F9;
+            --border: #E2E8F0;
+            --navy: #0F172A;
+            --navy-soft: #1E293B;
+            --brand: #2563EB;
+            --brand-hover: #1D4ED8;
+            --brand-soft: #EFF6FF;
+            --success: #16A34A;
+            --success-soft: #DCFCE7;
+            --warning: #D97706;
+            --warning-soft: #FEF3C7;
+            --danger: #DC2626;
+            --danger-soft: #FEE2E2;
+            --text: #0F172A;
+            --text-muted: #475569;
+            --text-light: #64748B;
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            --shadow-phone: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
         }
-        /* Custom scrollbar for phone screen */
-        .phone-scroll::-webkit-scrollbar { width: 4px; }
-        .phone-scroll::-webkit-scrollbar-track { background: transparent; }
-        .phone-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
 
-        /* Phone mockup bezel on desktop */
-        @media (min-width: 768px) {
-            .phone-frame {
-                width: 380px;
-                height: 760px;
-                border: 12px solid #0F172A;
-                border-radius: 44px;
-                box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-page);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        button, input, select, textarea { font-family: inherit; }
+        button { cursor: pointer; border: none; background: none; }
+        h1, h2, h3, h4, p { margin: 0; }
+
+        /* =====================================================================
+           TOP INSTITUTIONAL HEADER (CLEAN FOR PARTICIPANTS)
+           ===================================================================== */
+        .app-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        .header-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--navy);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: -0.02em;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--navy);
+            line-height: 1.2;
+        }
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .header-pill {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--brand-soft);
+            color: var(--brand);
+            white-space: nowrap;
+        }
+
+        /* =====================================================================
+           MAIN WORKSPACE LAYOUT (RESPONSIVE)
+           ===================================================================== */
+        .workspace {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px 16px 40px;
+        }
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+        @media (min-width: 960px) {
+            .workspace-grid {
+                grid-template-columns: minmax(0, 1.05fr) 390px;
+                gap: 36px;
             }
         }
-        @media (max-width: 767px) {
+        .workspace-centered {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        /* Cards & Form Controls */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .card-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--navy);
+            line-height: 1.3;
+        }
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+        .section-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--brand-soft);
+            color: var(--brand);
+            margin-bottom: 10px;
+        }
+        .section-tag.success { background: var(--success-soft); color: var(--success); }
+        .section-tag.warning { background: var(--warning-soft); color: #92400E; }
+
+        .form-group { margin-top: 16px; }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 6px;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: var(--text);
+            font-size: 14px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--brand);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        .btn-primary:hover { background: var(--brand-hover); }
+        .btn-navy {
+            background: var(--navy);
+            color: #FFFFFF;
+        }
+        .btn-navy:hover { background: var(--navy-soft); }
+        .btn-success {
+            background: var(--success);
+            color: #FFFFFF;
+        }
+        .btn-success:hover { background: #15803D; }
+        .btn-ghost {
+            background: var(--surface-muted);
+            color: var(--text-muted);
+        }
+        .btn-ghost:hover { background: #E2E8F0; color: var(--navy); }
+        .btn-outline {
+            background: #FFFFFF;
+            color: var(--navy);
+            border: 1px solid #CBD5E1;
+        }
+        .btn-outline:hover { background: var(--surface-muted); }
+        .btn-full { width: 100%; }
+        .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+
+        .info-box {
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+        .info-box ul {
+            margin: 6px 0 0;
+            padding-left: 18px;
+        }
+        .info-box li + li { margin-top: 4px; }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--surface-muted);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 12px 0 18px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--brand);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Task Prompt Box */
+        .task-prompt {
+            background: var(--navy);
+            color: #FFFFFF;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .task-prompt h3 {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .task-prompt p {
+            font-size: 14px;
+            color: #E2E8F0;
+            line-height: 1.55;
+        }
+        .task-prompt strong { color: #FFFFFF; }
+
+        /* Rating Scale 1-5 */
+        .scale-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .scale-btn {
+            padding: 10px 4px;
+            border-radius: 12px;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: var(--navy);
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.15s;
+        }
+        .scale-btn:hover { border-color: var(--brand); background: var(--brand-soft); }
+        .scale-btn.selected {
+            background: var(--brand);
+            color: #FFFFFF;
+            border-color: var(--brand);
+        }
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* SUS List */
+        .sus-item {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            margin-top: 10px;
+        }
+        .sus-q {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        /* =====================================================================
+           SMARTPHONE MOCKUP & APP ALUNUÉ UI
+           ===================================================================== */
+        .phone-wrap {
+            display: flex;
+            justify-content: center;
+        }
+        .phone-frame {
+            width: 100%;
+            max-width: 382px;
+            height: 740px;
+            background: #F8FAFC;
+            border: 11px solid var(--navy);
+            border-radius: 42px;
+            box-shadow: var(--shadow-phone);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            user-select: none;
+        }
+        @media (max-width: 500px) {
             .phone-frame {
-                width: 100%;
-                min-height: 82vh;
-                border-radius: 24px;
-                border: 4px solid #0F172A;
+                border-width: 6px;
+                border-radius: 28px;
+                height: 680px;
             }
         }
+        .phone-status {
+            background: var(--navy);
+            color: #FFFFFF;
+            padding: 10px 20px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .phone-notch {
+            width: 84px;
+            height: 16px;
+            background: #020617;
+            border-radius: 999px;
+        }
+        .phone-header {
+            background: var(--navy);
+            color: #FFFFFF;
+            padding: 6px 16px 16px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .phone-greet-sub { font-size: 11px; color: #CBD5E1; }
+        .phone-greet-name { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+        .phone-header-actions { display: flex; align-items: center; gap: 8px; }
+        .phone-icon-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+            border-radius: 10px;
+            padding: 6px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .phone-icon-btn:hover { background: rgba(255, 255, 255, 0.22); }
+        .notif-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: var(--danger);
+            color: #FFFFFF;
+            font-size: 10px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .phone-screen {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .phone-screen::-webkit-scrollbar { width: 4px; }
+        .phone-screen::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+
+        /* Inside Phone Components */
+        .p-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .p-card-navy {
+            background: var(--navy);
+            color: #FFFFFF;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: var(--shadow-md);
+        }
+        .p-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+        .p-badge-warn { background: #FBBF24; color: var(--navy); }
+        .p-badge-blue { background: var(--brand-soft); color: var(--brand); }
+        .p-badge-green { background: var(--success-soft); color: #166534; }
+        .p-badge-red { background: var(--danger-soft); color: #991B1B; }
+        .p-badge-amber { background: var(--warning-soft); color: #92400E; }
+
+        .p-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.15s, background 0.15s;
+        }
+        .p-btn-brand { background: var(--brand); color: #FFFFFF; }
+        .p-btn-brand:hover { background: var(--brand-hover); }
+        .p-btn-navy { background: var(--navy); color: #FFFFFF; }
+        .p-btn-soft { background: var(--brand-soft); color: var(--brand); }
+        .p-btn-muted { background: var(--surface-muted); color: var(--navy); }
+
+        .p-tabs {
+            display: grid;
+            gap: 6px;
+            background: #E2E8F0;
+            padding: 4px;
+            border-radius: 14px;
+        }
+        .p-tab {
+            padding: 7px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        .p-tab.active {
+            background: #FFFFFF;
+            color: var(--navy);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+
+        .p-list-btn {
+            width: 100%;
+            text-align: left;
+            padding: 11px 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--bg-page);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .p-list-btn:hover { border-color: var(--brand); background: var(--brand-soft); }
+
+        /* Bottom Nav (Thumb Zone) */
+        .phone-nav {
+            background: #FFFFFF;
+            border-top: 1px solid var(--border);
+            padding: 6px 6px 8px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            flex-shrink: 0;
+        }
+        .phone-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 6px 2px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+        .phone-nav-btn.active {
+            background: var(--brand-soft);
+            color: var(--brand);
+            font-weight: 700;
+        }
+
+        /* In-Phone Modal & Toast */
+        .phone-modal {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 30;
+        }
+        .phone-modal.open { display: flex; }
+        .phone-modal-box {
+            background: #FFFFFF;
+            width: 100%;
+            max-height: 85%;
+            overflow-y: auto;
+            border-radius: 22px;
+            padding: 16px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .phone-toast {
+            position: absolute;
+            bottom: 72px;
+            left: 14px;
+            right: 14px;
+            background: var(--navy);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 14px;
+            box-shadow: var(--shadow-md);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 35;
+        }
+        .phone-toast.show { display: flex; }
+
+        /* =====================================================================
+           RESEARCHER DASHBOARD (?resultados)
+           ===================================================================== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .kpi-card {
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase; }
+        .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+        .kpi-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        .data-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; margin-top: 14px; }
+        table.res-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+        table.res-table th { background: var(--navy); color: #FFFFFF; padding: 10px 12px; font-weight: 700; }
+        table.res-table td { padding: 10px 12px; border-top: 1px solid var(--border); background: #FFFFFF; }
+
+        .hidden { display: none !important; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-    <!-- Top Researcher / Mode Bar -->
-    <header class="bg-navy text-white px-4 py-3 shadow-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center font-extrabold text-sm tracking-tight shadow">UÉ</div>
+    <!-- Clean Institutional Header (NO mode switcher or researcher controls) -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-lockup">
+                <div class="brand-badge">UÉ</div>
                 <div>
-                    <h1 class="text-sm sm:text-base font-bold leading-tight">AlunUÉ — Protótipo Funcional (Fase 3 · IPM)</h1>
-                    <p class="text-[11px] text-slate-300">Universidade de Évora · Redesign Centrado no Utilizador do SIIUE</p>
+                    <div class="brand-title" id="header-title">Protótipo AlunUÉ — Universidade de Évora</div>
+                    <div class="brand-sub" id="header-sub">Unidade Curricular de Interação Pessoa-Máquina · Fase 3</div>
                 </div>
             </div>
-
-            <!-- Mode Switcher (synced with URL ?piloto, ?final, ?resultados) -->
-            <div class="flex flex-wrap items-center gap-1.5 bg-slate-800/90 p-1 rounded-xl">
-                <button onclick="setAppMode('explore')" id="mode-btn-explore" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Exploração</button>
-                <button onclick="setAppMode('piloto')" id="mode-btn-piloto" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Teste Piloto (?piloto)</button>
-                <button onclick="setAppMode('final')" id="mode-btn-final" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Avaliação Final (?final)</button>
-                <button onclick="setAppMode('resultados')" id="mode-btn-resultados" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Resultados (?resultados)</button>
-            </div>
+            <div class="header-pill" id="header-pill">Teste Piloto</div>
         </div>
     </header>
 
-    <!-- Main Workspace: Left = Smartphone Mockup | Right = Usability Testing & Researcher Panel -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- LEFT COLUMN: SMARTPHONE MOCKUP -->
-        <section class="lg:col-span-5 flex flex-col items-center">
-            <!-- Quick Persona & Offline Controls above phone -->
-            <div class="w-full max-w-[380px] mb-3 flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-[11px] font-bold uppercase text-slate-500">Persona:</span>
-                    <select id="top-persona-select" onchange="switchPersona(this.value)" class="text-xs font-semibold text-navy bg-slate-100 rounded-lg px-2 py-1 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand">
-                        <option value="andre">André Martins (1.º Ano)</option>
-                        <option value="sofia">Sofia Ribeiro (Trab.-Est.)</option>
-                        <option value="beatriz">Beatriz Ferreira (Mestrado)</option>
-                    </select>
-                </div>
-                <button onclick="toggleOfflineMode()" id="top-offline-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-900 transition flex items-center gap-1">
-                    <span id="top-offline-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span id="top-offline-label">Online</span>
-                </button>
-            </div>
-
-            <!-- Smartphone Frame -->
-            <div id="phone-container" class="phone-frame bg-slate-50 flex flex-col overflow-hidden relative select-none">
-                <!-- Status Bar -->
-                <div class="bg-navy text-white px-5 pt-2.5 pb-2 flex items-center justify-between text-[11px] font-semibold shrink-0">
-                    <span>9:41</span>
-                    <div class="w-20 h-4 bg-slate-950 rounded-full hidden md:block"></div>
-                    <div class="flex items-center gap-1.5">
-                        <span id="phone-signal-label" class="text-[10px] text-slate-300">5G</span>
-                        <span>100%</span>
-                    </div>
-                </div>
-
-                <!-- Simulated Offline Banner -->
-                <div id="offline-banner" class="hidden bg-amber-500 text-navy px-4 py-1.5 text-[11px] font-bold flex items-center justify-between shrink-0">
-                    <span id="offline-banner-text">Modo Offline Ativo — Horário, Cartão e QR Codes disponíveis</span>
-                    <button onclick="toggleOfflineMode()" class="underline text-[10px]">Ligar</button>
-                </div>
-
-                <!-- App Header (Inside Phone) -->
-                <div class="bg-navy text-white px-4 pt-2 pb-4 rounded-b-3xl shadow-sm shrink-0">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p id="app-greeting-sub" class="text-[11px] text-slate-300 font-medium">Bem-vindo à UÉ</p>
-                            <h2 id="app-greeting-name" class="text-base font-extrabold tracking-tight">Olá, André Martins</h2>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <!-- PT/EN Toggle -->
-                            <button onclick="toggleLanguage()" id="lang-toggle-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold border border-slate-700 transition">
-                                PT / EN
-                            </button>
-                            <!-- Notifications Bell -->
-                            <button onclick="openNotificationsModal()" class="relative p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition" aria-label="Notificações">
-                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                <span id="notif-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-[10px] font-bold flex items-center justify-center">3</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Dynamic Phone Content Area -->
-                <div id="phone-screen" class="flex-1 overflow-y-auto phone-scroll px-4 py-4 space-y-4">
-                    <!-- Rendered via JS -->
-                </div>
-
-                <!-- Toast Feedback inside Phone -->
-                <div id="phone-toast" class="hidden absolute bottom-20 left-4 right-4 bg-navy text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-lg z-30 flex items-center justify-between">
-                    <span id="phone-toast-msg">Ação concluída</span>
-                    <button onclick="hideToast()" class="text-slate-300 ml-2">✕</button>
-                </div>
-
-                <!-- In-Phone Modal Overlay (Maps, PDF Preview, Notifications, Biometrics) -->
-                <div id="phone-modal" class="hidden absolute inset-0 bg-navy/60 backdrop-blur-[1px] z-30 flex items-end sm:items-center justify-center p-3">
-                    <div id="phone-modal-content" class="bg-white w-full max-h-[85%] overflow-y-auto rounded-3xl p-4 shadow-2xl space-y-3">
-                        <!-- Rendered dynamically -->
-                    </div>
-                </div>
-
-                <!-- Bottom Navigation Bar (Thumb Zone - 5 Modules) -->
-                <nav class="bg-white border-t border-slate-200 px-2 py-2 grid grid-cols-5 gap-1 shrink-0 z-20">
-                    <button onclick="navigateTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold transition">
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                        <span data-i18n="nav_home">Início</span>
-                    </button>
-                    <button onclick="navigateTab('schedule')" id="nav-schedule" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold transition">
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span data-i18n="nav_schedule">Horário</span>
-                    </button>
-                    <button onclick="navigateTab('services')" id="nav-services" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold transition">
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                        <span data-i18n="nav_services">Serviços</span>
-                    </button>
-                    <button onclick="navigateTab('academic')" id="nav-academic" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold transition">
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
-                        <span data-i18n="nav_academic">Académico</span>
-                    </button>
-                    <button onclick="navigateTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold transition">
-                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        <span data-i18n="nav_profile">Perfil</span>
-                    </button>
-                </nav>
-            </div>
-        </section>
-
-        <!-- RIGHT COLUMN: USABILITY TESTING & RESEARCHER PANEL -->
-        <section class="lg:col-span-7 space-y-4">
-            <div id="researcher-panel" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-                <!-- Rendered dynamically according to mode: explore | piloto | final | resultados -->
-            </div>
-        </section>
+    <!-- Main Container -->
+    <main class="workspace" id="main-workspace">
+        <!-- Rendered dynamically by JS -->
     </main>
 
-    <!-- Hidden textarea for safe clipboard copy (execCommand) -->
-    <textarea id="clipboard-helper" class="fixed -left-[9999px] top-0" aria-hidden="true"></textarea>
+    <!-- Hidden textarea for reliable execCommand clipboard copy -->
+    <textarea id="copy-helper" style="position:fixed; left:-9999px; top:0;" aria-hidden="true"></textarea>
 
 <script>
 /* ============================================================================
-   1. APPLICATION STATE & SIMULATED LOCAL DATA (NO BACK-END)
+   1. CONFIGURATION, PROFILES & TASKS
    ============================================================================ */
-const PERSONAS = {
-    andre: {
-        id: 'andre',
-        name: 'André Martins',
-        rolePT: '1.º Ano · Licenciatura Eng. Informática (Deslocado)',
-        roleEN: '1st Year · BSc Computer Science (Displaced)',
-        studentNum: 'l58412',
-        balance: 12.40,
-        defaultPolo: 'Verney',
-        bus: 'TREVO Linha 21 · Próximo em 6 min'
+const PROFILES = {
+    licenciatura: {
+        key: 'licenciatura',
+        label: 'Licenciatura — 1.º ano / Deslocado',
+        greetingName: 'André Martins',
+        rolePT: '1.º Ano · Licenciatura Eng. Informática',
+        roleEN: '1st Year · BSc Computer Science',
+        studentNum: 'l58412'
     },
-    sofia: {
-        id: 'sofia',
-        name: 'Sofia Ribeiro',
+    trabalhador: {
+        key: 'trabalhador',
+        label: 'Trabalhador-Estudante',
+        greetingName: 'Sofia Ribeiro',
         rolePT: 'Trabalhadora-Estudante · Pós-Laboral',
         roleEN: 'Working Student · Evening Classes',
-        studentNum: 'l52109',
-        balance: 18.20,
-        defaultPolo: 'Espírito Santo',
-        bus: 'Estacionamento CLV · 65% Livre'
+        studentNum: 'l52109'
     },
-    beatriz: {
-        id: 'beatriz',
-        name: 'Beatriz Ferreira',
+    mestrado: {
+        key: 'mestrado',
+        label: 'Mestrado / Pós-Graduação',
+        greetingName: 'Beatriz Ferreira',
         rolePT: 'Estudante de Mestrado · 2.º Ciclo',
         roleEN: 'Master’s Student · 2nd Cycle',
-        studentNum: 'm49831',
-        balance: 9.60,
-        defaultPolo: 'Mitra',
-        bus: 'Comboio CP Évora · Chegada 08:45'
+        studentNum: 'm49831'
+    },
+    outro: {
+        key: 'outro',
+        label: 'Outro estudante UÉ',
+        greetingName: 'Estudante UÉ',
+        rolePT: 'Estudante · Universidade de Évora',
+        roleEN: 'Student · University of Évora',
+        studentNum: 'l55001'
     }
 };
+
+const TASKS = [
+    {
+        id: 'T1',
+        title: 'Tarefa 1 — Reservar Senha de Refeição na Cantina',
+        prompt: 'Imagina que queres almoçar hoje na <strong>Cantina Verney</strong>. A partir do ecrã inicial, reserva uma senha de <strong>Prato de Peixe</strong> para o horário das <strong>12:45 – 13:00</strong> e confirma o pagamento para obter o teu QR Code.',
+        expectedTabs: ['home', 'services']
+    },
+    {
+        id: 'T2',
+        title: 'Tarefa 2 — Verificar Alteração de Sala e Rota no Campus',
+        prompt: 'Recebeste um aviso de alteração de sala para a tua próxima aula (<strong>Interação Pessoa-Máquina</strong>). Verifica onde decorre a aula e abre o mapa com a <strong>Rota no Campus</strong> até ao edifício.',
+        expectedTabs: ['home', 'schedule']
+    },
+    {
+        id: 'T3',
+        title: 'Tarefa 3 — Consultar Nota no SIIUE, Exportar PDF e Contactar Docente',
+        prompt: 'Foi publicada uma nova nota de <strong>Programação I</strong> (16 valores). Consulta a pauta no módulo <strong>Académico</strong>, guarda o <strong>Comprovativo em PDF</strong> e envia uma mensagem rápida ao docente através do canal de <strong>Mensagens Diretas</strong>.',
+        expectedTabs: ['home', 'academic']
+    }
+];
+
+const SUS_ITEMS = [
+    '1. Acho que gostaria de utilizar esta aplicação com frequência.',
+    '2. Considerei a aplicação desnecessariamente complexa.',
+    '3. Achei a aplicação fácil de utilizar.',
+    '4. Acho que precisaria de apoio técnico para conseguir utilizar esta aplicação.',
+    '5. Considerei que as várias funcionalidades estavam bem integradas.',
+    '6. Achei que havia demasiada inconsistência nesta aplicação.',
+    '7. Imagino que a maioria das pessoas aprenderia a utilizar esta aplicação muito rapidamente.',
+    '8. Achei a aplicação muito incómoda de utilizar.',
+    '9. Senti-me muito confiante ao utilizar a aplicação.',
+    '10. Precisei de aprender muitas coisas antes de conseguir utilizar esta aplicação.'
+];
 
 const I18N = {
     pt: {
@@ -240,13 +717,12 @@ const I18N = {
         nav_academic: 'Académico',
         nav_profile: 'Perfil',
         next_class: 'PRÓXIMA AULA (EM 20 MIN)',
-        room_changed: 'SALA ALTERADA',
+        room_changed: 'Sala Alterada',
         view_route: 'Ver Rota no Campus',
-        canteen_today: 'CANTINA & SALDO',
+        lunch_today: 'ALMOÇO DE HOJE',
         low_queue: 'Lotação 40% · Fila Baixa',
-        quick_reserve: 'Reserva rápida em 3 toques (2,80 €):',
-        feed_title: 'AVISOS SIIUE & MOODLE',
-        offline_banner: 'Modo Offline Ativo — Horário, Cartão e QR Codes disponíveis'
+        reserve_btn: 'Reservar',
+        feed_title: 'AVISOS SIIUE & MOODLE'
     },
     en: {
         welcome: 'Welcome to UÉ',
@@ -257,476 +733,798 @@ const I18N = {
         nav_academic: 'Academic',
         nav_profile: 'Profile',
         next_class: 'NEXT CLASS (IN 20 MIN)',
-        room_changed: 'ROOM CHANGED',
+        room_changed: 'Room Changed',
         view_route: 'View Campus Route',
-        canteen_today: 'CANTEEN & BALANCE',
+        lunch_today: 'TODAY’S LUNCH',
         low_queue: '40% Occupancy · Short Queue',
-        quick_reserve: 'Quick 3-tap booking (€2.80):',
-        feed_title: 'SIIUE & MOODLE FEED',
-        offline_banner: 'Offline Mode Active — Timetable, ID Card & QR Codes available'
+        reserve_btn: 'Book Meal',
+        feed_title: 'SIIUE & MOODLE FEED'
     }
 };
 
-const SUS_QUESTIONS_PT = [
-    '1. Acho que gostaria de utilizar esta aplicação com frequência.',
-    '2. Considerei a aplicação desnecessariamente complexa.',
-    '3. Achei a aplicação fácil de utilizar.',
-    '4. Acho que precisaria de apoio técnico para conseguir usar esta aplicação.',
-    '5. Considerei que as várias funcionalidades estavam bem integradas.',
-    '6. Achei que havia demasiada inconsistência nesta aplicação.',
-    '7. Imagino que a maioria das pessoas aprenderia a usar esta aplicação muito rapidamente.',
-    '8. Considerei a aplicação muito complicada de utilizar.',
-    '9. Senti-me muito confiante ao utilizar a aplicação.',
-    '10. Precisei de aprender muitas coisas antes de conseguir utilizar esta aplicação.'
-];
+/* ============================================================================
+   2. APPLICATION STATE
+   ============================================================================ */
+let appMode = 'piloto'; // 'piloto' (default) | 'final' | 'resultados'
 
-const TEST_TASKS = [
-    {
-        id: 'T1',
-        title: 'T1 — Reservar Senha na Cantina (Regra dos 3 Toques)',
-        desc: 'A partir do Dashboard (ou Serviços), escolhe um prato (Peixe/Carne/Veg), seleciona o slot das 12:45–13:00 e confirma o pagamento para gerar o QR Code offline.',
-        targetTaps: 3,
-        expectedTabs: ['home', 'services']
+let session = {
+    stage: 'welcome', // 'welcome' | 'tasks' | 'microcheck' | 'feedback' | 'thanks'
+    profileKey: '',
+    participantId: '',
+    currentTaskIdx: 0,
+    taskStartMs: 0,
+    taskClicks: 0,
+    canteenFlowTaps: 0,
+    taskErrors: 0,
+    t3PdfDone: false,
+    t3MsgDone: false,
+    pendingTaskRecord: null,
+    microClarity: 0,
+    microNote: '',
+    tasks: [],
+    pilotFeedback: {
+        instructionsClarity: 0,
+        labelsClarity: 0,
+        difficulties: '',
+        suggestions: ''
     },
-    {
-        id: 'T2',
-        title: 'T2 — Verificar Sala Alterada e Abrir Rota no Campus',
-        desc: 'Confirma a alteração de sala da aula de Interação Pessoa-Máquina (Anfiteatro 2 — Verney) e abre o mapa com a rota no campus.',
-        targetTaps: 2,
-        expectedTabs: ['home', 'schedule']
-    },
-    {
-        id: 'T3',
-        title: 'T3 — Consultar Nota do SIIUE (PDF) e Contactar Docente',
-        desc: 'Acede às notas no módulo Académico, abre a pré-visualização do comprovativo oficial PDF da nota de IPM (17 valores) e envia uma mensagem direta ao docente.',
-        targetTaps: 3,
-        expectedTabs: ['home', 'academic']
-    }
-];
+    susResponses: Array(10).fill(0),
+    finalPayload: null
+};
 
-let state = {
+let phone = {
     lang: 'pt',
-    persona: 'andre',
-    offline: false,
-    activeTab: 'home',
-    servicesSubTab: 'canteen', // 'canteen' | 'library'
-    academicSubTab: 'grades',  // 'grades' | 'chat' | 'enroll'
+    tab: 'home',
+    servicesSub: 'canteen', // 'canteen' | 'library'
+    academicSub: 'grades',  // 'grades' | 'chat' | 'enroll'
     balance: 12.40,
-    // Canteen 3-tap flow state
-    canteenStep: 1, // 1: Polo/Dish, 2: Slot, 3: Checkout, 4: Voucher
+    canteenStep: 1, // 1: polo/dish, 2: slot, 3: checkout, 4: voucher
     canteenPolo: 'Verney',
     canteenDish: null,
     canteenSlot: null,
-    canteenPayment: 'saldo',
+    canteenPay: 'saldo',
     activeVoucher: null,
-    // Library state
     libraryRoom: 'Sala Grupo B2 (4 lugares)',
-    libraryTime: '15:00 - 17:00',
-    libraryVoucher: null,
-    // Academic state
+    libraryTime: '15:00 – 17:00',
+    libraryBooked: false,
     enrolledShift: 'TP1 (Ter 10:00)',
     chatMessages: [
-        { sender: 'docente', text: 'Bom dia! As pautas de IPM já foram lançadas no SIIUE. Alguma dúvida sobre a nota?', time: '09:15' }
+        { sender: 'docente', text: 'Bom dia! A pauta de Programação I já está disponível. Qualquer questão, responde por aqui.', time: '09:12' }
     ],
-    notifPrefs: {
-        cancelled: true,
-        grades: true,
-        exam7d: true,
-        exam1d: true
-    },
-    // Usability Testing Engine State
-    mode: 'explore', // 'explore' | 'piloto' | 'final' | 'resultados'
-    session: {
-        active: false,
-        participantName: '',
-        participantProfile: 'andre',
-        currentTaskIndex: 0,
-        taskStartTime: null,
-        taskClicks: 0,
-        taskErrors: 0,
-        t3PdfDone: false,
-        t3ChatDone: false,
-        taskResults: [], // { id, completed, clicks, errors, durationSec, clarity, notes }
-        susScores: Array(10).fill(0),
-        finished: false,
-        savedSessionObj: null
-    }
+    notifPrefs: { exam7d: true, exam1d: true, cancelled: true }
 };
 
-let timerInterval = null;
+/* ============================================================================
+   3. INITIALIZATION (URL PARAMETER DETECTION)
+   ============================================================================ */
+function init() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('resultados')) {
+        appMode = 'resultados';
+        document.title = 'Painel de Resultados — AlunUÉ (Investigador)';
+        document.getElementById('header-pill').textContent = 'Painel do Investigador';
+    } else if (params.has('final')) {
+        appMode = 'final';
+        document.title = 'Avaliação Final — Protótipo AlunUÉ (Universidade de Évora)';
+        document.getElementById('header-pill').textContent = 'Avaliação Final';
+    } else {
+        appMode = 'piloto';
+        document.title = 'Teste Piloto — Protótipo AlunUÉ (Universidade de Évora)';
+        document.getElementById('header-pill').textContent = 'Teste Piloto';
+    }
+    renderWorkspace();
+}
 
 /* ============================================================================
-   2. INITIALIZATION & URL QUERY PARAMS (?piloto, ?final, ?resultados)
+   4. WORKSPACE ROUTER
    ============================================================================ */
-function initApp() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('piloto')) {
-        state.mode = 'piloto';
-    } else if (params.has('final')) {
-        state.mode = 'final';
-    } else if (params.has('resultados')) {
-        state.mode = 'resultados';
-    } else {
-        state.mode = 'explore';
+function renderWorkspace() {
+    const main = document.getElementById('main-workspace');
+    if (appMode === 'resultados') {
+        main.innerHTML = renderResultsPanel();
+        return;
     }
 
-    // Track clicks inside phone container for usability metrics
-    const phoneEl = document.getElementById('phone-container');
-    phoneEl.addEventListener('click', (e) => {
-        if (!state.session.active || state.session.finished) return;
+    if (session.stage === 'welcome') {
+        main.innerHTML = `<div class="workspace-centered">${renderWelcomeCard()}</div>`;
+        return;
+    }
+
+    if (session.stage === 'feedback') {
+        main.innerHTML = `<div class="workspace-centered">${renderFeedbackForm()}</div>`;
+        return;
+    }
+
+    if (session.stage === 'thanks') {
+        main.innerHTML = `<div class="workspace-centered">${renderThanksCard()}</div>`;
+        return;
+    }
+
+    // Active Tasks or Micro-Check: Side-by-side (Left: Instructions, Right: Interactive Smartphone)
+    main.innerHTML = `
+        <div class="workspace-grid">
+            <div id="left-panel">${session.stage === 'microcheck' ? renderMicroCheckCard() : renderTaskInstructionCard()}</div>
+            <div class="phone-wrap">${renderPhoneShell()}</div>
+        </div>
+    `;
+    attachPhoneClickTracker();
+    renderPhoneContent();
+}
+
+/* ============================================================================
+   5. PARTICIPANT FLOW SCREENS
+   ============================================================================ */
+function renderWelcomeCard() {
+    const isPiloto = appMode === 'piloto';
+    return `
+        <div class="card">
+            <span class="section-tag">${isPiloto ? 'Teste Piloto · Fase 3' : 'Avaliação Final · Fase 3'}</span>
+            <h1 class="card-title">${isPiloto ? 'Teste Piloto — Protótipo AlunUÉ (Universidade de Évora)' : 'Avaliação Final — Protótipo AlunUÉ (Universidade de Évora)'}</h1>
+            <p class="card-subtitle">Obrigado por participares neste estudo da unidade curricular de Interação Pessoa-Máquina.</p>
+
+            <div class="info-box">
+                <strong>Antes de começares:</strong>
+                <ul>
+                    <li><strong>Duração estimada:</strong> 10 a 20 minutos.</li>
+                    <li><strong>Foco do estudo:</strong> ${isPiloto ? 'avaliar a clareza das instruções, dos textos (botões/menus) e dos fluxos da aplicação.' : 'validar a rapidez e facilidade de utilização da aplicação em 3 tarefas académicas.'}</li>
+                    <li><strong>Anónimo e sem avaliação pessoal:</strong> não estamos a avaliar-te a ti, mas sim o protótipo. Se algo parecer confuso, a falha é do design e o teu feedback ajuda-nos a melhorá-lo.</li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="welcome-profile">Perfil Académico *</label>
+                <select id="welcome-profile" class="form-select">
+                    <option value="">Seleciona o teu perfil na UÉ...</option>
+                    <option value="licenciatura">Licenciatura — 1.º ano / Deslocado</option>
+                    <option value="trabalhador">Trabalhador-Estudante</option>
+                    <option value="mestrado">Mestrado / Pós-Graduação</option>
+                    <option value="outro">Outro estudante UÉ</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="welcome-id">Código ou Iniciais (opcional, ex.: P1, P2)</label>
+                <input id="welcome-id" type="text" class="form-input" placeholder="Ex.: P1">
+            </div>
+
+            <p id="welcome-error" class="hidden" style="color: var(--danger); font-size: 13px; font-weight: 600; margin-top: 10px;">Por favor, seleciona o teu perfil académico para começar.</p>
+
+            <div style="margin-top: 20px;">
+                <button onclick="startParticipantSession()" class="btn btn-primary btn-full">
+                    ${isPiloto ? 'Iniciar Teste Piloto' : 'Iniciar Avaliação Final'}
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function startParticipantSession() {
+    const prof = document.getElementById('welcome-profile').value;
+    const pid = (document.getElementById('welcome-id').value || '').trim() || ('P' + Math.floor(10 + Math.random() * 89));
+    if (!prof) {
+        document.getElementById('welcome-error').classList.remove('hidden');
+        return;
+    }
+    session.profileKey = prof;
+    session.participantId = pid;
+    session.currentTaskIdx = 0;
+    session.tasks = [];
+    resetPhoneForNewTask();
+    beginCurrentTask();
+}
+
+function resetPhoneForNewTask() {
+    phone.tab = 'home';
+    phone.servicesSub = 'canteen';
+    phone.academicSub = 'grades';
+    phone.canteenStep = 1;
+    phone.canteenPolo = 'Verney';
+    phone.canteenDish = null;
+    phone.canteenSlot = null;
+    phone.activeVoucher = null;
+}
+
+function beginCurrentTask() {
+    session.stage = 'tasks';
+    session.taskStartMs = Date.now();
+    session.taskClicks = 0;
+    session.canteenFlowTaps = 0;
+    session.taskErrors = 0;
+    session.t3PdfDone = false;
+    session.t3MsgDone = false;
+    renderWorkspace();
+}
+
+function renderTaskInstructionCard() {
+    const idx = session.currentTaskIdx;
+    const task = TASKS[idx];
+    const pct = Math.round(((idx) / TASKS.length) * 100);
+    return `
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="section-tag" style="margin:0;">Tarefa ${idx + 1} de ${TASKS.length}</span>
+                <span style="font-size:12px; color:var(--text-light); font-weight:600;">Interage com o telemóvel</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${Math.max(12, pct)}%;"></div></div>
+
+            <div class="task-prompt">
+                <h3>${task.title}</h3>
+                <p>${task.prompt}</p>
+            </div>
+
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">
+                Realiza a tarefa diretamente no protótipo do telemóvel. Assim que concluíres o objetivo, o sistema avança automaticamente.
+            </p>
+
+            <button onclick="finishTask(false)" class="btn btn-ghost btn-sm">
+                Tive dificuldade / Saltar tarefa
+            </button>
+        </div>
+    `;
+}
+
+function finishTask(completed) {
+    if (session.stage !== 'tasks') return;
+    const task = TASKS[session.currentTaskIdx];
+    const timeSec = Math.max(1, Math.round((Date.now() - session.taskStartMs) / 1000));
+
+    const record = {
+        id: task.id,
+        completed: !!completed,
+        timeSec,
+        clicks: session.taskClicks,
+        errors: session.taskErrors,
+        met3TapRule: task.id === 'T1' ? (!!completed && session.canteenFlowTaps <= 3) : null,
+        clarityRating: null,
+        note: ''
+    };
+
+    if (appMode === 'piloto') {
+        session.pendingTaskRecord = record;
+        session.microClarity = 0;
+        session.microNote = '';
+        session.stage = 'microcheck';
+        renderWorkspace();
+    } else {
+        session.tasks.push(record);
+        advanceAfterTask();
+    }
+}
+
+function renderMicroCheckCard() {
+    const rec = session.pendingTaskRecord;
+    const idx = session.currentTaskIdx;
+    const isLast = idx >= TASKS.length - 1;
+    return `
+        <div class="card">
+            <span class="section-tag ${rec.completed ? 'success' : 'warning'}">
+                ${rec.completed ? 'Tarefa Concluída ✓' : 'Tarefa Saltada'}
+            </span>
+            <h2 class="card-title" style="font-size:18px;">Breve verificação — Tarefa ${idx + 1} de ${TASKS.length}</h2>
+            <p class="card-subtitle">Antes de avançares, diz-nos rapidamente como foi este passo:</p>
+
+            <div class="form-group">
+                <label class="form-label">As instruções e os botões desta tarefa foram claros? *</label>
+                <div class="scale-row">
+                    ${[1,2,3,4,5].map(v => `
+                        <button type="button" onclick="setMicroClarity(${v})" class="scale-btn ${session.microClarity===v ? 'selected' : ''}">${v}</button>
+                    `).join('')}
+                </div>
+                <div class="scale-labels"><span>1 — Muito confuso</span><span>5 — Muito claro</span></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="micro-note">Alguma dúvida ou confusão neste passo? (opcional)</label>
+                <input id="micro-note" type="text" class="form-input" value="${escapeHtml(session.microNote)}" oninput="session.microNote=this.value" placeholder="Ex.: Não percebi logo onde clicar...">
+            </div>
+
+            <p id="micro-error" class="hidden" style="color: var(--danger); font-size: 12px; font-weight: 600; margin-top: 8px;">Seleciona uma classificação de 1 a 5 para avançar.</p>
+
+            <div style="margin-top: 18px;">
+                <button onclick="submitMicroCheck()" class="btn btn-primary btn-full">
+                    ${isLast ? 'Avançar para o Feedback Final' : 'Avançar para a próxima tarefa'}
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function setMicroClarity(val) {
+    session.microClarity = val;
+    document.getElementById('left-panel').innerHTML = renderMicroCheckCard();
+}
+
+function submitMicroCheck() {
+    if (!session.microClarity) {
+        document.getElementById('micro-error').classList.remove('hidden');
+        return;
+    }
+    session.pendingTaskRecord.clarityRating = session.microClarity;
+    session.pendingTaskRecord.note = (session.microNote || '').trim();
+    session.tasks.push(session.pendingTaskRecord);
+    session.pendingTaskRecord = null;
+    advanceAfterTask();
+}
+
+function advanceAfterTask() {
+    session.currentTaskIdx++;
+    if (session.currentTaskIdx >= TASKS.length) {
+        session.stage = 'feedback';
+        renderWorkspace();
+    } else {
+        resetPhoneForNewTask();
+        beginCurrentTask();
+    }
+}
+
+/* ============================================================================
+   6. FINAL FEEDBACK + OFFICIAL SUS QUESTIONNAIRE
+   ============================================================================ */
+function renderFeedbackForm() {
+    const isPiloto = appMode === 'piloto';
+    return `
+        <div class="card">
+            <span class="section-tag success">Tarefas Concluídas · Passo Final</span>
+            <h1 class="card-title">${isPiloto ? 'Feedback do Teste Piloto &amp; Questionário SUS' : 'Questionário de Usabilidade (SUS)'}</h1>
+            <p class="card-subtitle">Responde a estas questões rápidas para concluíres a tua participação.</p>
+
+            ${isPiloto ? `
+                <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+                    <h2 style="font-size:15px; font-weight:800; color:var(--navy);">Parte A — Clareza da Experiência (Teste Piloto)</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">Clareza geral das instruções *</label>
+                        <div class="scale-row">
+                            ${[1,2,3,4,5].map(v => `<button type="button" onclick="setPilotScale('instructionsClarity', ${v})" class="scale-btn ${session.pilotFeedback.instructionsClarity===v ? 'selected' : ''}">${v}</button>`).join('')}
+                        </div>
+                        <div class="scale-labels"><span>1 — Muito confuso</span><span>5 — Muito claro</span></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Clareza dos menus, textos (labels) e botões da aplicação *</label>
+                        <div class="scale-row">
+                            ${[1,2,3,4,5].map(v => `<button type="button" onclick="setPilotScale('labelsClarity', ${v})" class="scale-btn ${session.pilotFeedback.labelsClarity===v ? 'selected' : ''}">${v}</button>`).join('')}
+                        </div>
+                        <div class="scale-labels"><span>1 — Muito confuso</span><span>5 — Muito claro</span></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pf-diff">Que parte ou botão te causou mais dúvida ou dificuldade?</label>
+                        <textarea id="pf-diff" rows="2" class="form-textarea" oninput="session.pilotFeedback.difficulties=this.value" placeholder="Escreve a tua opinião...">${escapeHtml(session.pilotFeedback.difficulties)}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pf-sug">Que melhoria sugeres antes da versão final?</label>
+                        <textarea id="pf-sug" rows="2" class="form-textarea" oninput="session.pilotFeedback.suggestions=this.value" placeholder="Sugestões de melhoria...">${escapeHtml(session.pilotFeedback.suggestions)}</textarea>
+                    </div>
+                </div>
+            ` : ''}
+
+            <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border);">
+                <h2 style="font-size:15px; font-weight:800; color:var(--navy);">${isPiloto ? 'Parte B — ' : ''}Questionário System Usability Scale (SUS)</h2>
+                <p style="font-size:12px; color:var(--text-light); margin-top:4px;">1 = Discordo Totalmente · 5 = Concordo Totalmente</p>
+
+                ${SUS_ITEMS.map((text, idx) => `
+                    <div class="sus-item">
+                        <div class="sus-q">${text}</div>
+                        <div class="scale-row">
+                            ${[1,2,3,4,5].map(v => `<button type="button" onclick="setSus(${idx}, ${v})" class="scale-btn ${session.susResponses[idx]===v ? 'selected' : ''}">${v}</button>`).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+
+            <p id="feedback-error" class="hidden" style="color: var(--danger); font-size: 13px; font-weight: 700; margin-top: 14px;">Por favor, responde a todas as escalas obrigatórias (1 a 5) antes de concluir.</p>
+
+            <div style="margin-top: 22px;">
+                <button onclick="completeFeedbackAndGenerate()" class="btn btn-primary btn-full">Concluir e Gerar Feedback</button>
+            </div>
+        </div>
+    `;
+}
+
+function setPilotScale(field, val) {
+    session.pilotFeedback[field] = val;
+    renderWorkspace();
+}
+
+function setSus(idx, val) {
+    session.susResponses[idx] = val;
+    renderWorkspace();
+}
+
+function completeFeedbackAndGenerate() {
+    const isPiloto = appMode === 'piloto';
+    if (isPiloto && (!session.pilotFeedback.instructionsClarity || !session.pilotFeedback.labelsClarity)) {
+        document.getElementById('feedback-error').classList.remove('hidden');
+        return;
+    }
+    if (session.susResponses.some(v => v === 0)) {
+        document.getElementById('feedback-error').classList.remove('hidden');
+        return;
+    }
+
+    // Official SUS formula: odd items (index 0,2,4,6,8) => v - 1; even items (index 1,3,5,7,9) => 5 - v; sum * 2.5
+    let sum = 0;
+    session.susResponses.forEach((v, i) => {
+        sum += (i % 2 === 0) ? (v - 1) : (5 - v);
+    });
+    const susScore = +(sum * 2.5).toFixed(1);
+
+    const payload = {
+        mode: appMode,
+        timestamp: new Date().toISOString(),
+        participantId: session.participantId,
+        profile: PROFILES[session.profileKey]?.label || session.profileKey,
+        tasks: session.tasks,
+        pilotFeedback: isPiloto ? {
+            instructionsClarity: session.pilotFeedback.instructionsClarity,
+            labelsClarity: session.pilotFeedback.labelsClarity,
+            difficulties: (session.pilotFeedback.difficulties || '').trim(),
+            suggestions: (session.pilotFeedback.suggestions || '').trim()
+        } : null,
+        susResponses: session.susResponses,
+        susScore
+    };
+
+    session.finalPayload = payload;
+    saveToLocalStorage(payload);
+    session.stage = 'thanks';
+    renderWorkspace();
+}
+
+function renderThanksCard() {
+    const completedCount = session.tasks.filter(t => t.completed).length;
+    const jsonStr = JSON.stringify(session.finalPayload);
+    const waUrl = 'https://wa.me/?text=' + encodeURIComponent('Feedback AlunUÉ (' + session.finalPayload.participantId + '):\n' + jsonStr);
+
+    return `
+        <div class="card" style="text-align:center;">
+            <div style="width:56px; height:56px; border-radius:999px; background:var(--success-soft); color:var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">
+                <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h1 class="card-title">Muito obrigado pela tua participação!</h1>
+            <p class="card-subtitle" style="margin-top:8px;">
+                <strong>Sessão concluída — ${completedCount}/${TASKS.length} tarefas registadas.</strong>
+            </p>
+            <p style="font-size:14px; color:var(--text-muted); margin-top:14px; max-width:520px; margin-left:auto; margin-right:auto;">
+                Para enviares o teu feedback ao responsável do projeto, clica no botão abaixo para copiar o código de resultado e cola-o no WhatsApp ou e-mail.
+            </p>
+
+            <div style="margin-top:22px; display:flex; flex-direction:column; gap:10px; max-width:400px; margin-left:auto; margin-right:auto;">
+                <button id="copy-json-btn" onclick="copyFinalJson()" class="btn btn-primary btn-full" style="padding:14px 18px; font-size:15px;">
+                    Copiar Feedback (JSON)
+                </button>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm" style="padding:11px;">
+                        Enviar por WhatsApp
+                    </a>
+                    <button onclick="downloadFinalJson()" class="btn btn-outline btn-sm" style="padding:11px;">
+                        Descarregar Ficheiro (.json)
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function copyFinalJson() {
+    if (!session.finalPayload) return;
+    copyText(JSON.stringify(session.finalPayload));
+    const btn = document.getElementById('copy-json-btn');
+    if (btn) {
+        btn.textContent = 'Copiado com sucesso! ✓';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-success');
+        setTimeout(() => {
+            btn.textContent = 'Copiar Feedback (JSON)';
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-primary');
+        }, 2500);
+    }
+}
+
+function downloadFinalJson() {
+    if (!session.finalPayload) return;
+    const blob = new Blob([JSON.stringify(session.finalPayload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `alunue_${session.finalPayload.mode}_${session.finalPayload.participantId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+/* ============================================================================
+   7. INTERACTIVE SMARTPHONE PROTOTYPE (APP ALUNUÉ)
+   ============================================================================ */
+function renderPhoneShell() {
+    const prof = PROFILES[session.profileKey] || PROFILES.outro;
+    const t = I18N[phone.lang];
+    return `
+        <div class="phone-frame" id="phone-frame">
+            <div class="phone-status">
+                <span>9:41</span>
+                <div class="phone-notch"></div>
+                <span>5G · 100%</span>
+            </div>
+
+            <div class="phone-header">
+                <div>
+                    <div class="phone-greet-sub" id="p-greet-sub">${t.welcome}</div>
+                    <div class="phone-greet-name" id="p-greet-name">${t.hello} ${prof.greetingName}</div>
+                </div>
+                <div class="phone-header-actions">
+                    <button onclick="togglePhoneLang()" class="phone-icon-btn">PT / EN</button>
+                    <button onclick="openNotifModal()" class="phone-icon-btn" aria-label="Notificações">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span class="notif-dot">2</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="phone-screen" id="phone-screen"></div>
+
+            <div class="phone-toast" id="phone-toast">
+                <span id="phone-toast-text"></span>
+                <button onclick="hidePhoneToast()" style="color:#CBD5E1; font-weight:700;">✕</button>
+            </div>
+
+            <div class="phone-modal" id="phone-modal">
+                <div class="phone-modal-box" id="phone-modal-box"></div>
+            </div>
+
+            <nav class="phone-nav">
+                <button onclick="setPhoneTab('home')" id="pnav-home" class="phone-nav-btn">
+                    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>${t.nav_home}</span>
+                </button>
+                <button onclick="setPhoneTab('schedule')" id="pnav-schedule" class="phone-nav-btn">
+                    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>${t.nav_schedule}</span>
+                </button>
+                <button onclick="setPhoneTab('services')" id="pnav-services" class="phone-nav-btn">
+                    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span>${t.nav_services}</span>
+                </button>
+                <button onclick="setPhoneTab('academic')" id="pnav-academic" class="phone-nav-btn">
+                    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                    <span>${t.nav_academic}</span>
+                </button>
+                <button onclick="setPhoneTab('profile')" id="pnav-profile" class="phone-nav-btn">
+                    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span>${t.nav_profile}</span>
+                </button>
+            </nav>
+        </div>
+    `;
+}
+
+function attachPhoneClickTracker() {
+    const frame = document.getElementById('phone-frame');
+    if (!frame) return;
+    frame.addEventListener('click', (e) => {
+        if (session.stage !== 'tasks') return;
         const btn = e.target.closest('button');
         if (btn) {
-            state.session.taskClicks++;
-            updateLiveMetricsUI();
+            session.taskClicks++;
         } else {
-            // Click outside interactive element counts as minor deviation/error
-            state.session.taskErrors++;
-            updateLiveMetricsUI();
-        }
-    });
-
-    updateModeButtons();
-    renderPhone();
-    renderResearcherPanel();
-}
-
-function setAppMode(newMode) {
-    state.mode = newMode;
-    updateModeButtons();
-    renderResearcherPanel();
-}
-
-function updateModeButtons() {
-    ['explore', 'piloto', 'final', 'resultados'].forEach(m => {
-        const btn = document.getElementById('mode-btn-' + m);
-        if (!btn) return;
-        if (state.mode === m) {
-            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-brand text-white shadow transition';
-        } else {
-            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-700 transition';
+            session.taskErrors++;
         }
     });
 }
 
-/* ============================================================================
-   3. PHONE CORE CONTROLS (PERSONA, LANGUAGE, OFFLINE, NAVIGATION, MODALS)
-   ============================================================================ */
-function switchPersona(personaKey) {
-    state.persona = personaKey;
-    state.balance = PERSONAS[personaKey].balance;
-    state.canteenPolo = PERSONAS[personaKey].defaultPolo;
-    document.getElementById('top-persona-select').value = personaKey;
-    renderPhone();
-    showToast(`Persona ativa: ${PERSONAS[personaKey].name}`);
+function togglePhoneLang() {
+    phone.lang = phone.lang === 'pt' ? 'en' : 'pt';
+    const prof = PROFILES[session.profileKey] || PROFILES.outro;
+    const t = I18N[phone.lang];
+    document.getElementById('p-greet-sub').textContent = t.welcome;
+    document.getElementById('p-greet-name').textContent = `${t.hello} ${prof.greetingName}`;
+    ['home', 'schedule', 'services', 'academic', 'profile'].forEach(k => {
+        const el = document.querySelector(`#pnav-${k} span`);
+        if (el) el.textContent = t['nav_' + k];
+    });
+    renderPhoneContent();
 }
 
-function toggleLanguage() {
-    state.lang = state.lang === 'pt' ? 'en' : 'pt';
-    renderPhone();
-}
-
-function toggleOfflineMode() {
-    state.offline = !state.offline;
-    const banner = document.getElementById('offline-banner');
-    const dot = document.getElementById('top-offline-dot');
-    const lbl = document.getElementById('top-offline-label');
-    const sig = document.getElementById('phone-signal-label');
-
-    if (state.offline) {
-        banner.classList.remove('hidden');
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        lbl.textContent = 'Offline';
-        sig.textContent = 'Sem Rede';
-    } else {
-        banner.classList.add('hidden');
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        lbl.textContent = 'Online';
-        sig.textContent = '5G';
-    }
-    renderPhone();
-}
-
-function navigateTab(tab) {
-    state.activeTab = tab;
-    if (tab === 'services' && !state.activeVoucher) {
-        state.canteenStep = 1;
-    }
-    // Check if user navigated to an unexpected tab during active test
-    if (state.session.active && !state.session.finished) {
-        const task = TEST_TASKS[state.session.currentTaskIndex];
+function setPhoneTab(tab) {
+    phone.tab = tab;
+    if (session.stage === 'tasks') {
+        const task = TASKS[session.currentTaskIdx];
         if (task && !task.expectedTabs.includes(tab)) {
-            state.session.taskErrors++;
-            updateLiveMetricsUI();
+            session.taskErrors++;
         }
     }
-    renderPhone();
+    renderPhoneContent();
 }
 
-function showToast(msg) {
-    const toast = document.getElementById('phone-toast');
-    document.getElementById('phone-toast-msg').textContent = msg;
-    toast.classList.remove('hidden');
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
-}
-
-function hideToast() {
-    document.getElementById('phone-toast').classList.add('hidden');
-}
-
-function openPhoneModal(html) {
-    document.getElementById('phone-modal-content').innerHTML = html;
-    document.getElementById('phone-modal').classList.remove('hidden');
-}
-
-function closePhoneModal() {
-    document.getElementById('phone-modal').classList.add('hidden');
-}
-
-/* ============================================================================
-   4. SVG HELPERS (ENCRYPTED QR CODE & CAMPUS MAP)
-   ============================================================================ */
-function getSvgQr(label) {
-    return `
-    <svg viewBox="0 0 120 120" class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl border-2 border-navy" role="img" aria-label="${label}">
-        <rect x="6" y="6" width="32" height="32" fill="none" stroke="#0F172A" stroke-width="6"/>
-        <rect x="15" y="15" width="14" height="14" fill="#0F172A"/>
-        <rect x="82" y="6" width="32" height="32" fill="none" stroke="#0F172A" stroke-width="6"/>
-        <rect x="91" y="15" width="14" height="14" fill="#0F172A"/>
-        <rect x="6" y="82" width="32" height="32" fill="none" stroke="#0F172A" stroke-width="6"/>
-        <rect x="15" y="91" width="14" height="14" fill="#0F172A"/>
-        <rect x="48" y="10" width="8" height="8" fill="#0F172A"/>
-        <rect x="62" y="10" width="12" height="8" fill="#0F172A"/>
-        <rect x="48" y="24" width="14" height="8" fill="#0F172A"/>
-        <rect x="10" y="48" width="16" height="8" fill="#0F172A"/>
-        <rect x="34" y="48" width="22" height="8" fill="#0F172A"/>
-        <rect x="64" y="48" width="10" height="22" fill="#0F172A"/>
-        <rect x="84" y="48" width="24" height="8" fill="#0F172A"/>
-        <rect x="18" y="64" width="14" height="10" fill="#0F172A"/>
-        <rect x="44" y="64" width="12" height="18" fill="#0F172A"/>
-        <rect x="84" y="64" width="12" height="12" fill="#0F172A"/>
-        <rect x="102" y="64" width="10" height="24" fill="#0F172A"/>
-        <rect x="48" y="90" width="20" height="8" fill="#0F172A"/>
-        <rect x="76" y="86" width="16" height="12" fill="#0F172A"/>
-        <rect x="56" y="104" width="26" height="8" fill="#0F172A"/>
-        <rect x="92" y="102" width="18" height="10" fill="#0F172A"/>
-    </svg>`;
-}
-
-/* ============================================================================
-   5. RENDER SMARTPHONE SCREENS (5 MODULES)
-   ============================================================================ */
-function renderPhone() {
-    const t = I18N[state.lang];
-    const p = PERSONAS[state.persona];
-
-    document.getElementById('app-greeting-sub').textContent = t.welcome;
-    document.getElementById('app-greeting-name').textContent = `${t.hello} ${p.name}`;
-    document.getElementById('offline-banner-text').textContent = t.offline_banner;
-
-    // Update bottom nav labels and active styling
-    ['home', 'schedule', 'services', 'academic', 'profile'].forEach(tab => {
-        const el = document.getElementById('nav-' + tab);
-        const span = el.querySelector('span');
-        if (span) span.textContent = t['nav_' + tab];
-        if (state.activeTab === tab) {
-            el.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-bold bg-blue-50 text-brand transition';
-        } else {
-            el.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 hover:text-navy transition';
-        }
+function renderPhoneContent() {
+    ['home', 'schedule', 'services', 'academic', 'profile'].forEach(k => {
+        const el = document.getElementById('pnav-' + k);
+        if (el) el.classList.toggle('active', phone.tab === k);
     });
-
     const screen = document.getElementById('phone-screen');
-    if (state.activeTab === 'home') screen.innerHTML = renderHomeScreen(t, p);
-    if (state.activeTab === 'schedule') screen.innerHTML = renderScheduleScreen(t, p);
-    if (state.activeTab === 'services') screen.innerHTML = renderServicesScreen(t, p);
-    if (state.activeTab === 'academic') screen.innerHTML = renderAcademicScreen(t, p);
-    if (state.activeTab === 'profile') screen.innerHTML = renderProfileScreen(t, p);
+    if (!screen) return;
+
+    const t = I18N[phone.lang];
+    const prof = PROFILES[session.profileKey] || PROFILES.outro;
+
+    if (phone.tab === 'home') screen.innerHTML = renderPhoneHome(t);
+    if (phone.tab === 'schedule') screen.innerHTML = renderPhoneSchedule();
+    if (phone.tab === 'services') screen.innerHTML = renderPhoneServices();
+    if (phone.tab === 'academic') screen.innerHTML = renderPhoneAcademic();
+    if (phone.tab === 'profile') screen.innerHTML = renderPhoneProfile(prof);
 }
 
-/* --- MODULE 1: INÍCIO (DASHBOARD) --- */
-function renderHomeScreen(t, p) {
+function renderPhoneHome(t) {
     return `
-        <!-- Next Class Card with SALA ALTERADA -->
-        <div class="bg-navy text-white rounded-3xl p-4 shadow-md space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold tracking-wider text-blue-300">${t.next_class}</span>
-                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-navy text-[10px] font-extrabold">${t.room_changed}</span>
+        <div class="p-card-navy">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+                <span style="font-size:10px; font-weight:700; color:#93C5FD;">${t.next_class}</span>
+                <span class="p-badge p-badge-warn">${t.room_changed}</span>
             </div>
-            <div>
-                <h3 class="text-base font-extrabold leading-snug">Interação Pessoa-Máquina</h3>
-                <p class="text-xs text-slate-300 mt-0.5">Anfiteatro 2 · Colégio Luís António Verney</p>
-            </div>
-            <button onclick="openCampusRouteModal()" class="w-full py-2.5 rounded-2xl bg-brand hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <div style="font-size:15px; font-weight:800;">Interação Pessoa-Máquina</div>
+            <div style="font-size:12px; color:#CBD5E1; margin:3px 0 12px;">Anfiteatro 2 · Colégio Luís António Verney</div>
+            <button onclick="openCampusMapModal()" class="p-btn p-btn-brand">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 ${t.view_route}
             </button>
         </div>
 
-        <!-- Canteen & Balance Widget (3-Tap Quick Entry) -->
-        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
+        <div class="p-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
                 <div>
-                    <span class="text-[10px] font-bold tracking-wider text-slate-400">${t.canteen_today}</span>
-                    <p class="text-xs font-bold text-emerald-700 mt-0.5">Cantina ${state.canteenPolo} · ${t.low_queue}</p>
+                    <div style="font-size:10px; font-weight:700; color:var(--text-light);">${t.lunch_today}</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--navy); margin-top:2px;">Cantina Verney</div>
+                    <div style="font-size:11px; font-weight:700; color:var(--success);">${t.low_queue}</div>
                 </div>
-                <div class="text-right">
-                    <span class="text-[10px] text-slate-400 block">Saldo UÉ</span>
-                    <span class="text-sm font-extrabold text-navy">${state.balance.toFixed(2).replace('.', ',')} €</span>
+                <div style="text-align:right;">
+                    <div style="font-size:10px; color:var(--text-light);">Saldo</div>
+                    <div style="font-size:14px; font-weight:800; color:var(--navy);">${phone.balance.toFixed(2).replace('.', ',')} €</div>
                 </div>
             </div>
-            <p class="text-[11px] text-slate-500 font-medium">${t.quick_reserve}</p>
-            <div class="grid grid-cols-3 gap-2">
-                <button onclick="quickSelectDish('Peixe — Bacalhau c/ Natas')" class="py-2 px-2 rounded-2xl bg-blue-50 hover:bg-brand hover:text-white text-brand text-xs font-bold transition border border-blue-100">Peixe</button>
-                <button onclick="quickSelectDish('Carne — Frango Assado')" class="py-2 px-2 rounded-2xl bg-blue-50 hover:bg-brand hover:text-white text-brand text-xs font-bold transition border border-blue-100">Carne</button>
-                <button onclick="quickSelectDish('Veg — Caril de Grão')" class="py-2 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 text-xs font-bold transition border border-emerald-100">Veg</button>
-            </div>
+            <button onclick="openCanteenFromHome()" class="p-btn p-btn-soft">${t.reserve_btn}</button>
         </div>
 
-        <!-- SIIUE & Moodle Feed -->
-        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-            <h3 class="text-[11px] font-bold tracking-wider text-slate-400">${t.feed_title}</h3>
-            <button onclick="navigateTab('academic')" class="w-full text-left p-3 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-100 flex items-center justify-between transition">
+        <div class="p-card" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:10px; font-weight:800; color:var(--text-light);">${t.feed_title}</div>
+            <button onclick="setPhoneTab('academic')" class="p-list-btn">
                 <div>
-                    <span class="inline-block px-2 py-0.5 rounded-md bg-blue-100 text-brand text-[10px] font-bold mb-1">SIIUE · NOVA NOTA</span>
-                    <p class="text-xs font-bold text-navy">Interação Pessoa-Máquina: 17 val.</p>
-                    <p class="text-[11px] text-slate-500">Tocar para ver pauta e exportar PDF</p>
+                    <span class="p-badge p-badge-blue" style="margin-bottom:4px;">Nota Publicada</span>
+                    <div style="font-size:12px; font-weight:800; color:var(--navy);">Programação I — 16 valores</div>
+                    <div style="font-size:11px; color:var(--text-light);">Consultar pauta e PDF</div>
                 </div>
-                <span class="text-brand font-bold text-sm">→</span>
+                <span style="color:var(--brand); font-weight:800;">→</span>
             </button>
-            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-100">
-                <span class="inline-block px-2 py-0.5 rounded-md bg-amber-200 text-amber-900 text-[10px] font-bold mb-1">MOODLE · PRAZO (1 DIA)</span>
-                <p class="text-xs font-bold text-navy">Entrega Relatório Fase 3 — IPM</p>
-                <p class="text-[11px] text-slate-600">Lembrete automático 24h antes</p>
+            <div style="padding:10px 12px; border-radius:12px; background:var(--warning-soft); border:1px solid #FDE68A;">
+                <span class="p-badge p-badge-amber" style="margin-bottom:3px;">Prazo IPM</span>
+                <div style="font-size:12px; font-weight:700; color:var(--navy);">Entrega Relatório Fase 3 — falta 1 dia</div>
             </div>
         </div>
     `;
 }
 
-/* --- MODULE 2: HORÁRIO & CAMPUS --- */
-function renderScheduleScreen(t, p) {
+function renderPhoneSchedule() {
     return `
-        <div class="flex items-center justify-between">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
-                <h3 class="text-sm font-extrabold text-navy">Horário Personalizado</h3>
-                <p class="text-[11px] text-slate-500">Turno: ${state.enrolledShift} · Disponível Offline</p>
+                <div style="font-size:14px; font-weight:800; color:var(--navy);">Horário Personalizado</div>
+                <div style="font-size:11px; color:var(--text-light);">Turno ${phone.enrolledShift} · Hoje</div>
             </div>
-            <button onclick="showToast('Horário sincronizado com a agenda do telemóvel!')" class="px-3 py-1.5 rounded-xl bg-blue-50 text-brand text-[11px] font-bold hover:bg-brand hover:text-white transition">
-                Sincronizar
-            </button>
+            <span class="p-badge p-badge-green">Offline OK</span>
         </div>
 
-        <div class="space-y-2.5">
-            <!-- Altered Class -->
-            <div class="bg-white rounded-2xl p-3.5 border-l-4 border-amber-500 border border-slate-200 shadow-sm space-y-2">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <span class="text-[10px] font-bold text-slate-400">10:00 – 12:00</span>
-                        <h4 class="text-xs font-extrabold text-navy">Interação Pessoa-Máquina</h4>
-                        <p class="text-[11px] text-slate-600">Anfiteatro 2 · Colégio Luís António Verney</p>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Sala Alterada</span>
+        <div class="p-card" style="border-left:4px solid var(--warning); display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                    <div style="font-size:10px; font-weight:700; color:var(--text-light);">10:00 – 12:00</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--navy);">Interação Pessoa-Máquina</div>
+                    <div style="font-size:11px; color:var(--text-muted);">Anfiteatro 2 · Colégio Luís António Verney</div>
                 </div>
-                <button onclick="openCampusRouteModal()" class="w-full py-2 rounded-xl bg-brand text-white text-xs font-bold hover:bg-blue-600 transition">
-                    Ver Rota no Campus (CLV)
-                </button>
+                <span class="p-badge p-badge-amber">Sala Alterada</span>
             </div>
+            <button onclick="openCampusMapModal()" class="p-btn p-btn-brand">Ver Rota no Campus</button>
+        </div>
 
-            <!-- Normal Class -->
-            <div class="bg-white rounded-2xl p-3.5 border-l-4 border-brand border border-slate-200 shadow-sm">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <span class="text-[10px] font-bold text-slate-400">14:00 – 16:00</span>
-                        <h4 class="text-xs font-extrabold text-navy">Programação I (${state.enrolledShift})</h4>
-                        <p class="text-[11px] text-slate-600">Sala L-102 · Polo dos Leões</p>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Confirmada</span>
+        <div class="p-card" style="border-left:4px solid var(--brand);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                    <div style="font-size:10px; font-weight:700; color:var(--text-light);">14:00 – 16:00</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--navy);">Programação I (${phone.enrolledShift})</div>
+                    <div style="font-size:11px; color:var(--text-muted);">Sala L-102 · Polo dos Leões</div>
                 </div>
-            </div>
-
-            <!-- Cancelled Class -->
-            <div class="bg-slate-100 rounded-2xl p-3.5 border-l-4 border-red-500 border border-slate-200 opacity-85">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <span class="text-[10px] font-bold text-slate-400 line-through">16:30 – 18:00</span>
-                        <h4 class="text-xs font-bold text-slate-600 line-through">Bases de Dados (Teórica)</h4>
-                        <p class="text-[11px] text-red-600 font-semibold">Aula cancelada — Alerta Push enviado</p>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">Cancelada</span>
-                </div>
+                <span class="p-badge p-badge-green">Confirmada</span>
             </div>
         </div>
 
-        <!-- TREVO Bus & Mobility Card -->
-        <div class="bg-navy text-white rounded-2xl p-3.5 space-y-1.5">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-blue-300 uppercase">Mobilidade Campus</span>
-                <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded-full">Tempo Real</span>
-            </div>
-            <p class="text-xs font-bold">${p.bus}</p>
-            <p class="text-[11px] text-slate-300">Linha 24 (Mitra): 12:15 · 12:45 · 13:15</p>
+        <div class="p-card" style="border-left:4px solid var(--danger); background:#F1F5F9;">
+            <div style="font-size:10px; font-weight:700; color:var(--text-light); text-decoration:line-through;">16:30 – 18:00</div>
+            <div style="font-size:13px; font-weight:700; color:var(--text-muted); text-decoration:line-through;">Bases de Dados</div>
+            <div style="font-size:11px; font-weight:700; color:var(--danger); margin-top:2px;">Aula cancelada (aviso enviado)</div>
         </div>
     `;
 }
 
-/* --- MODULE 3: SERVIÇOS (CANTINA 3-TAP + BIBLIOTECA) --- */
-function renderServicesScreen(t, p) {
-    const subTabs = `
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">
-            <button onclick="state.servicesSubTab='canteen'; renderPhone();" class="py-1.5 rounded-xl text-xs font-bold transition ${state.servicesSubTab==='canteen' ? 'bg-white text-navy shadow-sm' : 'text-slate-600'}">Cantina SASUE</button>
-            <button onclick="state.servicesSubTab='library'; renderPhone();" class="py-1.5 rounded-xl text-xs font-bold transition ${state.servicesSubTab==='library' ? 'bg-white text-navy shadow-sm' : 'text-slate-600'}">Biblioteca</button>
+function renderPhoneServices() {
+    const tabs = `
+        <div class="p-tabs" style="grid-template-columns:1fr 1fr;">
+            <button onclick="phone.servicesSub='canteen'; renderPhoneContent();" class="p-tab ${phone.servicesSub==='canteen' ? 'active' : ''}">Cantina SASUE</button>
+            <button onclick="phone.servicesSub='library'; renderPhoneContent();" class="p-tab ${phone.servicesSub==='library' ? 'active' : ''}">Biblioteca</button>
         </div>
     `;
 
-    if (state.servicesSubTab === 'library') {
-        return subTabs + renderLibraryView();
-    }
-
-    // Canteen 3-Tap Flow
-    if (state.activeVoucher || state.canteenStep === 4) {
-        const v = state.activeVoucher;
-        return subTabs + `
-            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm text-center space-y-3">
-                <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">SENHA ATIVA</span>
-                ${getSvgQr('QR Code Senha Cantina Offline')}
-                <div>
-                    <h4 class="text-sm font-extrabold text-navy">${v.dish}</h4>
-                    <p class="text-xs text-slate-600">Cantina ${v.polo} · Slot ${v.slot}</p>
-                    <p class="text-[11px] text-emerald-700 font-semibold mt-1">✓ Válido 100% Offline (Encriptado)</p>
+    if (phone.servicesSub === 'library') {
+        if (phone.libraryBooked) {
+            return tabs + `
+                <div class="p-card" style="text-align:center; display:flex; flex-direction:column; gap:10px; align-items:center;">
+                    <span class="p-badge p-badge-blue">Reserva Confirmada</span>
+                    ${renderQrSvg()}
+                    <div style="font-size:13px; font-weight:800;">${phone.libraryRoom}</div>
+                    <div style="font-size:11px; color:var(--text-muted);">Hoje · ${phone.libraryTime}</div>
+                    <button onclick="phone.libraryBooked=false; renderPhoneContent();" class="p-btn p-btn-muted">Nova Reserva</button>
                 </div>
-                <div class="flex gap-2 pt-1">
-                    <button onclick="cancelCanteenVoucher()" class="flex-1 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 transition">Cancelar (+2,80 €)</button>
-                    <button onclick="state.activeVoucher=null; state.canteenStep=1; renderPhone();" class="flex-1 py-2 rounded-xl bg-slate-100 text-navy text-xs font-bold hover:bg-slate-200 transition">Nova Senha</button>
-                </div>
+            `;
+        }
+        return tabs + `
+            <div class="p-card" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="font-size:13px; font-weight:800; color:var(--navy);">Reserva de Sala de Estudo</div>
+                <select onchange="phone.libraryRoom=this.value" class="form-select" style="font-size:12px; padding:8px 10px;">
+                    <option>Sala Grupo B2 (4 lugares)</option>
+                    <option>Sala Grupo B5 (6 lugares)</option>
+                    <option>Cabine Individual A1</option>
+                </select>
+                <select onchange="phone.libraryTime=this.value" class="form-select" style="font-size:12px; padding:8px 10px;">
+                    <option>15:00 – 17:00</option>
+                    <option>17:00 – 19:00</option>
+                </select>
+                <button onclick="phone.libraryBooked=true; renderPhoneContent(); showPhoneToast('Sala reservada com sucesso!');" class="p-btn p-btn-navy">Confirmar Reserva</button>
             </div>
         `;
     }
 
-    if (state.canteenStep === 1) {
-        return subTabs + `
-            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-                <div class="flex justify-between items-center">
-                    <span class="text-[10px] font-bold text-brand uppercase">Passo 1 de 3 · Polo e Ementa</span>
-                    <span class="text-xs font-bold text-navy">${state.balance.toFixed(2).replace('.', ',')} €</span>
+    // Canteen Flow
+    if (phone.canteenStep === 4 && phone.activeVoucher) {
+        const v = phone.activeVoucher;
+        return tabs + `
+            <div class="p-card" style="text-align:center; display:flex; flex-direction:column; gap:10px; align-items:center;">
+                <span class="p-badge p-badge-green" style="font-size:11px; padding:5px 12px;">SENHA ATIVA</span>
+                ${renderQrSvg()}
+                <div>
+                    <div style="font-size:14px; font-weight:800; color:var(--navy);">${v.dish}</div>
+                    <div style="font-size:12px; color:var(--text-muted);">Cantina ${v.polo} · ${v.slot}</div>
+                    <div style="font-size:11px; font-weight:700; color:var(--success); margin-top:4px;">✓ Válido Offline</div>
                 </div>
-                <div class="grid grid-cols-3 gap-1.5">
-                    ${['Verney', 'Espírito Santo', 'Mitra'].map(polo => `
-                        <button onclick="state.canteenPolo='${polo}'; renderPhone();" class="py-1.5 px-1 rounded-xl text-[11px] font-bold border transition ${state.canteenPolo===polo ? 'bg-navy text-white border-navy' : 'bg-slate-50 text-slate-600 border-slate-200'}">${polo}</button>
+                <button onclick="phone.canteenStep=1; phone.activeVoucher=null; renderPhoneContent();" class="p-btn p-btn-muted">Nova Reserva</button>
+            </div>
+        `;
+    }
+
+    if (phone.canteenStep === 1) {
+        const dishes = [
+            { name: 'Prato de Peixe', desc: 'Bacalhau com Natas' },
+            { name: 'Prato de Carne', desc: 'Frango Assado c/ Arroz' },
+            { name: 'Vegetariano', desc: 'Caril de Grão e Legumes' },
+            { name: 'Dieta', desc: 'Pescada Cozida c/ Batata' }
+        ];
+        return tabs + `
+            <div class="p-card" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:11px; font-weight:800; color:var(--brand);">1. Escolhe Polo e Prato</span>
+                    <span class="p-badge p-badge-green">Fila Baixa</span>
+                </div>
+                <div class="p-tabs" style="grid-template-columns:1fr 1fr 1fr;">
+                    ${['Verney', 'ES', 'Mitra'].map(p => `
+                        <button onclick="phone.canteenPolo='${p}'; renderPhoneContent();" class="p-tab ${phone.canteenPolo===p ? 'active' : ''}">${p}</button>
                     `).join('')}
                 </div>
-                <div class="space-y-2">
-                    ${[
-                        { name: 'Peixe — Bacalhau c/ Natas', tag: 'Peixe' },
-                        { name: 'Carne — Frango Assado', tag: 'Carne' },
-                        { name: 'Veg — Caril de Grão', tag: 'Vegetariano' },
-                        { name: 'Dieta — Pescada Cozida', tag: 'Dieta' }
-                    ].map(d => `
-                        <button onclick="selectCanteenDish('${d.name}')" class="w-full p-3 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between transition text-left">
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    ${dishes.map(d => `
+                        <button onclick="selectDish('${d.name}')" class="p-list-btn">
                             <div>
-                                <span class="text-[10px] font-bold text-brand">${d.tag}</span>
-                                <p class="text-xs font-bold text-navy">${d.name}</p>
+                                <div style="font-size:12px; font-weight:800; color:var(--navy);">${d.name}</div>
+                                <div style="font-size:11px; color:var(--text-light);">${d.desc}</div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-xl bg-brand text-white text-xs font-bold">2,80 €</span>
+                            <span class="p-badge p-badge-blue" style="font-size:11px;">2,80 €</span>
                         </button>
                     `).join('')}
                 </div>
@@ -734,28 +1532,25 @@ function renderServicesScreen(t, p) {
         `;
     }
 
-    if (state.canteenStep === 2) {
+    if (phone.canteenStep === 2) {
         const slots = [
-            { time: '12:15 – 12:30', status: 'Livre', cls: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500' },
-            { time: '12:30 – 12:45', status: 'Moderada', cls: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500' },
-            { time: '12:45 – 13:00', status: 'Livre', cls: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500' },
-            { time: '13:00 – 13:15', status: 'Quase Cheia', cls: 'bg-red-100 text-red-800', dot: 'bg-red-500' }
+            { time: '12:15 – 12:30', label: 'Fila Baixa', cls: 'p-badge-green' },
+            { time: '12:30 – 12:45', label: 'Moderada', cls: 'p-badge-amber' },
+            { time: '12:45 – 13:00', label: 'Fila Baixa', cls: 'p-badge-green' },
+            { time: '13:00 – 13:15', label: 'Quase Cheia', cls: 'p-badge-red' }
         ];
-        return subTabs + `
-            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-bold text-brand uppercase">Passo 2 de 3 · Horário (15 min)</span>
-                    <button onclick="state.canteenStep=1; renderPhone();" class="text-xs text-slate-500 underline">Voltar</button>
+        return tabs + `
+            <div class="p-card" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:11px; font-weight:800; color:var(--brand);">2. Escolhe o Horário (15 min)</span>
+                    <button onclick="phone.canteenStep=1; renderPhoneContent();" style="font-size:11px; color:var(--text-light); text-decoration:underline;">Voltar</button>
                 </div>
-                <p class="text-xs font-bold text-navy">${state.canteenDish} · ${state.canteenPolo}</p>
-                <div class="space-y-2">
+                <div style="font-size:12px; font-weight:700; color:var(--navy);">${phone.canteenDish} · Cantina ${phone.canteenPolo}</div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
                     ${slots.map(s => `
-                        <button onclick="selectCanteenSlot('${s.time}')" class="w-full p-3 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 flex items-center justify-between transition">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full ${s.dot}"></span>
-                                <span class="text-xs font-bold text-navy">${s.time}</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.cls}">${s.status}</span>
+                        <button onclick="selectSlot('${s.time}')" class="p-list-btn">
+                            <span style="font-size:12px; font-weight:800; color:var(--navy);">${s.time}</span>
+                            <span class="p-badge ${s.cls}">${s.label}</span>
                         </button>
                     `).join('')}
                 </div>
@@ -764,823 +1559,596 @@ function renderServicesScreen(t, p) {
     }
 
     // Step 3: Checkout
-    return subTabs + `
-        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-brand uppercase">Passo 3 de 3 · Checkout</span>
-                <button onclick="state.canteenStep=2; renderPhone();" class="text-xs text-slate-500 underline">Voltar</button>
+    return tabs + `
+        <div class="p-card" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px; font-weight:800; color:var(--brand);">3. Checkout Rápido</span>
+                <button onclick="phone.canteenStep=2; renderPhoneContent();" style="font-size:11px; color:var(--text-light); text-decoration:underline;">Voltar</button>
             </div>
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <p class="text-xs font-extrabold text-navy">1x ${state.canteenDish}</p>
-                <p class="text-[11px] text-slate-600">Cantina ${state.canteenPolo} · Slot ${state.canteenSlot}</p>
-                <p class="text-sm font-extrabold text-brand pt-1">Total: 2,80 €</p>
+            <div style="background:var(--bg-page); border:1px solid var(--border); border-radius:12px; padding:10px 12px;">
+                <div style="font-size:13px; font-weight:800; color:var(--navy);">1x ${phone.canteenDish}</div>
+                <div style="font-size:11px; color:var(--text-muted);">Cantina ${phone.canteenPolo} · ${phone.canteenSlot}</div>
+                <div style="font-size:14px; font-weight:800; color:var(--brand); margin-top:4px;">Total: 2,80 €</div>
             </div>
-            <div class="space-y-1.5">
-                <button onclick="state.canteenPayment='saldo'; renderPhone();" class="w-full p-2.5 rounded-xl border text-left text-xs font-bold flex justify-between ${state.canteenPayment==='saldo' ? 'border-brand bg-blue-50 text-navy' : 'border-slate-200 text-slate-600'}">
-                    <span>Saldo Pré-Carregado UÉ (${state.balance.toFixed(2).replace('.', ',')} €)</span>
-                    <span>${state.canteenPayment==='saldo' ? '●' : '○'}</span>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                <button onclick="phone.canteenPay='saldo'; renderPhoneContent();" class="p-list-btn" style="${phone.canteenPay==='saldo' ? 'border-color:var(--brand); background:var(--brand-soft);' : ''}">
+                    <span style="font-size:12px; font-weight:700;">Saldo UÉ (${phone.balance.toFixed(2).replace('.', ',')} €)</span>
+                    <span>${phone.canteenPay==='saldo' ? '●' : '○'}</span>
                 </button>
-                <button onclick="state.canteenPayment='mbway'; renderPhone();" class="w-full p-2.5 rounded-xl border text-left text-xs font-bold flex justify-between ${state.canteenPayment==='mbway' ? 'border-brand bg-blue-50 text-navy' : 'border-slate-200 text-slate-600'}">
-                    <span>MB WAY (1-Click)</span>
-                    <span>${state.canteenPayment==='mbway' ? '●' : '○'}</span>
+                <button onclick="phone.canteenPay='mbway'; renderPhoneContent();" class="p-list-btn" style="${phone.canteenPay==='mbway' ? 'border-color:var(--brand); background:var(--brand-soft);' : ''}">
+                    <span style="font-size:12px; font-weight:700;">MB WAY (1-Click)</span>
+                    <span>${phone.canteenPay==='mbway' ? '●' : '○'}</span>
                 </button>
             </div>
-            <button onclick="confirmCanteenPayment()" class="w-full py-3 rounded-2xl bg-brand hover:bg-blue-600 text-white text-xs font-extrabold shadow transition">
-                Confirmar &amp; Pagar (2,80 €)
-            </button>
+            <button onclick="confirmCanteenPay()" class="p-btn p-btn-brand">Confirmar e Pagar (2,80 €)</button>
         </div>
     `;
 }
 
-function renderLibraryView() {
-    if (state.libraryVoucher) {
-        return `
-            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm text-center space-y-3">
-                <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-brand text-xs font-extrabold">RESERVA CONFIRMADA</span>
-                ${getSvgQr('QR Code Biblioteca')}
-                <div>
-                    <h4 class="text-xs font-extrabold text-navy">${state.libraryVoucher.room}</h4>
-                    <p class="text-[11px] text-slate-600">Hoje · ${state.libraryVoucher.time}</p>
-                </div>
-                <button onclick="state.libraryVoucher=null; renderPhone();" class="w-full py-2 rounded-xl bg-slate-100 text-navy text-xs font-bold">Nova Reserva</button>
-            </div>
-        `;
-    }
-    return `
-        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <h4 class="text-xs font-extrabold text-navy">Reserva de Sala de Estudo (Biblioteca UÉ)</h4>
-            <div class="space-y-2">
-                <label class="block text-[11px] font-semibold text-slate-500">Sala e Lotação</label>
-                <select onchange="state.libraryRoom=this.value" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
-                    <option ${state.libraryRoom.includes('B2')?'selected':''}>Sala Grupo B2 (4 lugares)</option>
-                    <option ${state.libraryRoom.includes('B5')?'selected':''}>Sala Grupo B5 (6 lugares)</option>
-                    <option ${state.libraryRoom.includes('A1')?'selected':''}>Cabine Individual A1</option>
-                </select>
-                <label class="block text-[11px] font-semibold text-slate-500">Horário</label>
-                <select onchange="state.libraryTime=this.value" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
-                    <option>15:00 - 17:00</option>
-                    <option>17:00 - 19:00</option>
-                </select>
-            </div>
-            <button onclick="confirmLibraryBiometric()" class="w-full py-3 rounded-2xl bg-navy text-white text-xs font-bold hover:bg-slate-800 transition flex items-center justify-center gap-2">
-                <span>Confirmar com Biometria (1 Toque)</span>
-            </button>
-        </div>
-    `;
-}
-
-/* --- MODULE 4: ACADÉMICO (SIIUE / MOODLE) --- */
-function renderAcademicScreen(t, p) {
-    const subTabs = `
-        <div class="grid grid-cols-3 gap-1 bg-slate-200/80 p-1 rounded-2xl">
-            <button onclick="state.academicSubTab='grades'; renderPhone();" class="py-1.5 rounded-xl text-[11px] font-bold transition ${state.academicSubTab==='grades' ? 'bg-white text-navy shadow-sm' : 'text-slate-600'}">Notas</button>
-            <button onclick="state.academicSubTab='chat'; renderPhone();" class="py-1.5 rounded-xl text-[11px] font-bold transition ${state.academicSubTab==='chat' ? 'bg-white text-navy shadow-sm' : 'text-slate-600'}">Docentes</button>
-            <button onclick="state.academicSubTab='enroll'; renderPhone();" class="py-1.5 rounded-xl text-[11px] font-bold transition ${state.academicSubTab==='enroll' ? 'bg-white text-navy shadow-sm' : 'text-slate-600'}">Turmas</button>
+function renderPhoneAcademic() {
+    const tabs = `
+        <div class="p-tabs" style="grid-template-columns:1fr 1fr 1fr;">
+            <button onclick="phone.academicSub='grades'; renderPhoneContent();" class="p-tab ${phone.academicSub==='grades' ? 'active' : ''}">Notas</button>
+            <button onclick="phone.academicSub='chat'; renderPhoneContent();" class="p-tab ${phone.academicSub==='chat' ? 'active' : ''}">Mensagens</button>
+            <button onclick="phone.academicSub='enroll'; renderPhoneContent();" class="p-tab ${phone.academicSub==='enroll' ? 'active' : ''}">Turmas</button>
         </div>
     `;
 
-    if (state.academicSubTab === 'grades') {
-        const grades = [
-            { name: 'Interação Pessoa-Máquina', grade: '17', status: 'Aprovado · Pauta Oficial', highlight: true },
-            { name: 'Programação I', grade: '16', status: 'Aprovado · Pauta Oficial', highlight: false },
-            { name: 'Bases de Dados', grade: '15', status: 'Aprovado · Pauta Oficial', highlight: false }
+    if (phone.academicSub === 'grades') {
+        const list = [
+            { name: 'Programação I', grade: '16', status: 'Pauta Oficial · SIIUE', highlight: true },
+            { name: 'Interação Pessoa-Máquina', grade: '—', status: 'Em curso', highlight: false },
+            { name: 'Bases de Dados', grade: '15', status: 'Pauta Oficial · SIIUE', highlight: false }
         ];
-        return subTabs + `
-            <div class="space-y-2.5">
-                ${grades.map(g => `
-                    <div class="bg-white rounded-2xl p-3.5 border ${g.highlight ? 'border-brand ring-1 ring-blue-100' : 'border-slate-200'} shadow-sm space-y-2">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h4 class="text-xs font-extrabold text-navy">${g.name}</h4>
-                                <p class="text-[11px] text-slate-500">${g.status}</p>
-                            </div>
-                            <div class="w-11 h-11 rounded-2xl bg-navy text-white flex flex-col items-center justify-center font-extrabold text-base">
-                                ${g.grade}
-                            </div>
-                        </div>
-                        <div class="flex gap-2">
-                            <button onclick="openPdfPreviewModal('${g.name}', '${g.grade}')" class="flex-1 py-1.5 rounded-xl bg-blue-50 text-brand text-[11px] font-bold hover:bg-brand hover:text-white transition">Exportar PDF</button>
-                            <button onclick="state.academicSubTab='chat'; renderPhone();" class="flex-1 py-1.5 rounded-xl bg-slate-100 text-navy text-[11px] font-bold hover:bg-slate-200 transition">Contactar Docente</button>
-                        </div>
-                    </div>
-                `).join('')}
-            </div>
-        `;
-    }
-
-    if (state.academicSubTab === 'chat') {
-        return subTabs + `
-            <div class="bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm flex flex-col space-y-3">
-                <div class="border-b border-slate-100 pb-2">
-                    <h4 class="text-xs font-extrabold text-navy">Prof. Dr. Docente IPM</h4>
-                    <p class="text-[10px] text-emerald-600 font-semibold">● Canal Direto SIIUE / Moodle</p>
-                </div>
-                <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
-                    ${state.chatMessages.map(m => `
-                        <div class="flex ${m.sender==='aluno' ? 'justify-end' : 'justify-start'}">
-                            <div class="max-w-[85%] px-3 py-2 rounded-2xl text-xs ${m.sender==='aluno' ? 'bg-brand text-white rounded-br-sm' : 'bg-slate-100 text-navy rounded-bl-sm'}">
-                                <p>${m.text}</p>
-                                <span class="text-[9px] opacity-75 block text-right mt-0.5">${m.time}</span>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-                <div class="flex gap-1.5 pt-1">
-                    <input id="chat-input" type="text" placeholder="Escrever mensagem ao docente..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand">
-                    <button onclick="sendLecturerMessage()" class="px-3 py-2 rounded-xl bg-brand text-white text-xs font-bold hover:bg-blue-600 transition">Enviar</button>
-                </div>
-            </div>
-        `;
-    }
-
-    // Class Enrollment (Turmas)
-    return subTabs + `
-        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <div>
-                <h4 class="text-xs font-extrabold text-navy">Inscrição em Turmas (Sem Conflitos)</h4>
-                <p class="text-[11px] text-slate-500">Programação I · Turno atual: <strong>${state.enrolledShift}</strong></p>
-            </div>
-            <div class="space-y-2">
-                ${['TP1 (Ter 10:00)', 'TP2 (Qua 14:00)', 'TP3 (Qui 16:00)'].map(sh => `
-                    <button onclick="enrollShift('${sh}')" class="w-full p-3 rounded-2xl border flex items-center justify-between text-xs font-bold transition ${state.enrolledShift===sh ? 'border-brand bg-blue-50 text-brand' : 'border-slate-200 bg-slate-50 text-navy hover:bg-slate-100'}">
-                        <span>${sh}</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full ${state.enrolledShift===sh ? 'bg-brand text-white' : 'bg-emerald-100 text-emerald-700'}">${state.enrolledShift===sh ? 'Inscrito' : 'Sem Conflito'}</span>
-                    </button>
-                `).join('')}
-            </div>
-        </div>
-    `;
-}
-
-/* --- MODULE 5: PERFIL --- */
-function renderProfileScreen(t, p) {
-    return `
-        <!-- Offline Digital Student Card -->
-        <div class="bg-navy text-white rounded-3xl p-4 shadow-md space-y-3">
-            <div class="flex justify-between items-start">
-                <div>
-                    <span class="text-[10px] font-bold text-blue-300 uppercase">Cartão Digital UÉ · Offline</span>
-                    <h4 class="text-sm font-extrabold mt-0.5">${p.name}</h4>
-                    <p class="text-[11px] text-slate-300">${state.lang==='pt' ? p.rolePT : p.roleEN}</p>
-                    <p class="text-[11px] text-slate-400 mt-0.5">N.º Aluno: ${p.studentNum}</p>
-                </div>
-                <div class="w-12 h-12 bg-white rounded-xl p-1">
-                    ${getSvgQr('Cartão Digital').replace('w-36 h-36', 'w-full h-full').replace('p-2 rounded-2xl border-2 border-navy', '')}
-                </div>
-            </div>
-        </div>
-
-        <!-- Persona Switcher & Offline Toggle -->
-        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <h4 class="text-xs font-extrabold text-navy">Simulação de Contexto</h4>
-            <div class="flex items-center justify-between">
-                <span class="text-xs text-slate-600 font-medium">Modo Offline (Avião)</span>
-                <button onclick="toggleOfflineMode()" class="px-3 py-1 rounded-xl text-xs font-bold ${state.offline ? 'bg-amber-500 text-navy' : 'bg-slate-200 text-slate-700'}">
-                    ${state.offline ? 'Ativo' : 'Desligado'}
-                </button>
-            </div>
-            <div class="pt-1 border-t border-slate-100 space-y-1.5">
-                <span class="text-[11px] font-bold text-slate-400 uppercase">Notificações Push</span>
-                <label class="flex items-center justify-between text-xs text-slate-700">
-                    <span>Aulas canceladas / salas</span>
-                    <input type="checkbox" ${state.notifPrefs.cancelled?'checked':''} onchange="state.notifPrefs.cancelled=this.checked" class="accent-brand">
-                </label>
-                <label class="flex items-center justify-between text-xs text-slate-700">
-                    <span>Novas notas SIIUE</span>
-                    <input type="checkbox" ${state.notifPrefs.grades?'checked':''} onchange="state.notifPrefs.grades=this.checked" class="accent-brand">
-                </label>
-                <label class="flex items-center justify-between text-xs text-slate-700">
-                    <span>Alertas frequências (7d e 24h)</span>
-                    <input type="checkbox" ${state.notifPrefs.exam1d?'checked':''} onchange="state.notifPrefs.exam1d=this.checked" class="accent-brand">
-                </label>
-            </div>
-        </div>
-    `;
-}
-
-/* ============================================================================
-   6. INTERACTIVE FLOWS & AUTOMATIC TASK COMPLETION HOOKS
-   ============================================================================ */
-function quickSelectDish(dishName) {
-    state.activeTab = 'services';
-    state.servicesSubTab = 'canteen';
-    state.canteenDish = dishName;
-    state.canteenStep = 2; // Jumps directly to Step 2 so Dashboard -> Slot -> Confirm = 3 Taps!
-    renderPhone();
-}
-
-function selectCanteenDish(dishName) {
-    state.canteenDish = dishName;
-    state.canteenStep = 2;
-    renderPhone();
-}
-
-function selectCanteenSlot(slot) {
-    state.canteenSlot = slot;
-    state.canteenStep = 3;
-    renderPhone();
-}
-
-function confirmCanteenPayment() {
-    if (state.offline && state.canteenPayment === 'mbway') {
-        showToast('MB WAY indisponível offline. Usa Saldo UÉ.');
-        return;
-    }
-    if (state.canteenPayment === 'saldo' && state.balance >= 2.80) {
-        state.balance = Math.max(0, +(state.balance - 2.80).toFixed(2));
-    }
-    state.activeVoucher = {
-        polo: state.canteenPolo,
-        dish: state.canteenDish,
-        slot: state.canteenSlot
-    };
-    state.canteenStep = 4;
-    renderPhone();
-    showToast('Senha emitida! QR Code guardado offline.');
-    checkAutoCompleteTask('T1');
-}
-
-function cancelCanteenVoucher() {
-    state.balance = +(state.balance + 2.80).toFixed(2);
-    state.activeVoucher = null;
-    state.canteenStep = 1;
-    renderPhone();
-    showToast('Reserva cancelada. 2,80 € devolvidos ao saldo.');
-}
-
-function confirmLibraryBiometric() {
-    state.libraryVoucher = { room: state.libraryRoom, time: state.libraryTime };
-    renderPhone();
-    showToast('Biometria validada! Sala reservada.');
-}
-
-function openCampusRouteModal() {
-    openPhoneModal(`
-        <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-navy">Mapa Interativo · Rota no Campus</h3>
-            <button onclick="closePhoneModal()" class="text-slate-400 hover:text-navy font-bold">✕</button>
-        </div>
-        <div class="bg-slate-100 rounded-2xl p-3 border border-slate-200">
-            <svg viewBox="0 0 300 150" class="w-full h-36 rounded-xl bg-blue-50">
-                <rect x="20" y="95" width="70" height="35" rx="6" fill="#CBD5E1"/>
-                <text x="55" y="116" font-size="9" font-weight="bold" fill="#0F172A" text-anchor="middle">CES</text>
-                <rect x="195" y="20" width="85" height="40" rx="6" fill="#2563EB"/>
-                <text x="237" y="44" font-size="9" font-weight="bold" fill="#FFFFFF" text-anchor="middle">CLV · Anf. 2</text>
-                <rect x="180" y="100" width="70" height="32" rx="6" fill="#CBD5E1"/>
-                <text x="215" y="120" font-size="9" font-weight="bold" fill="#0F172A" text-anchor="middle">Leões</text>
-                <path d="M 55 95 Q 115 45 195 40" fill="none" stroke="#2563EB" stroke-width="4" stroke-dasharray="6,4"/>
-                <circle cx="55" cy="95" r="5" fill="#0F172A"/>
-            </svg>
-        </div>
-        <p class="text-xs text-slate-600"><strong>Destino:</strong> Anfiteatro 2 · Colégio Luís António Verney (Piso 1)<br><strong>Tempo pedonal:</strong> 4 min (320 m)</p>
-        <button onclick="closePhoneModal()" class="w-full py-2.5 rounded-2xl bg-navy text-white text-xs font-bold">Fechar Mapa</button>
-    `);
-    checkAutoCompleteTask('T2');
-}
-
-function openNotificationsModal() {
-    openPhoneModal(`
-        <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-navy">Central de Avisos (SIIUE &amp; Moodle)</h3>
-            <button onclick="closePhoneModal()" class="text-slate-400 hover:text-navy font-bold">✕</button>
-        </div>
-        <div class="space-y-2">
-            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs">
-                <strong class="text-amber-900">Sala Alterada (IPM)</strong>
-                <p class="text-slate-600 mt-0.5">Aula transferida para Anfiteatro 2 (CLV).</p>
-            </div>
-            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 text-xs">
-                <strong class="text-brand">Nova Nota Publicada (SIIUE)</strong>
-                <p class="text-slate-600 mt-0.5">Interação Pessoa-Máquina: 17 valores.</p>
-            </div>
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-                <strong class="text-navy">Lembrete de Entrega (Moodle)</strong>
-                <p class="text-slate-600 mt-0.5">Relatório Fase 3 termina em 24 horas.</p>
-            </div>
-        </div>
-        <button onclick="closePhoneModal()" class="w-full py-2 rounded-2xl bg-slate-100 text-navy text-xs font-bold">Fechar</button>
-    `);
-}
-
-function openPdfPreviewModal(course, grade) {
-    const p = PERSONAS[state.persona];
-    openPhoneModal(`
-        <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-navy">Comprovativo Oficial SIIUE (PDF)</h3>
-            <button onclick="closePhoneModal()" class="text-slate-400 hover:text-navy font-bold">✕</button>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-            <p class="text-[10px] font-bold uppercase text-ue">Universidade de Évora · Certificação Digital</p>
-            <p><strong>Estudante:</strong> ${p.name} (${p.studentNum})</p>
-            <p><strong>Unidade Curricular:</strong> ${course}</p>
-            <p><strong>Classificação Final:</strong> <span class="text-brand font-extrabold">${grade} Valores</span></p>
-            <p class="text-[10px] text-slate-400">Chave de validação QR: UE-2026-IPM-9921</p>
-        </div>
-        <button onclick="closePhoneModal(); showToast('Comprovativo PDF guardado no dispositivo!');" class="w-full py-2.5 rounded-2xl bg-brand text-white text-xs font-bold">Guardar PDF</button>
-    `);
-    if (state.session.active && TEST_TASKS[state.session.currentTaskIndex]?.id === 'T3') {
-        state.session.t3PdfDone = true;
-        if (state.session.t3PdfDone && state.session.t3ChatDone) checkAutoCompleteTask('T3');
-    }
-}
-
-function sendLecturerMessage() {
-    if (state.offline) {
-        showToast('Sem rede: mensagem guardada em rascunho.');
-        return;
-    }
-    const input = document.getElementById('chat-input');
-    const txt = (input?.value || '').trim();
-    if (!txt) return;
-    state.chatMessages.push({ sender: 'aluno', text: txt, time: '09:42' });
-    renderPhone();
-    showToast('Mensagem enviada ao docente!');
-    if (state.session.active && TEST_TASKS[state.session.currentTaskIndex]?.id === 'T3') {
-        state.session.t3ChatDone = true;
-        if (state.session.t3PdfDone && state.session.t3ChatDone) checkAutoCompleteTask('T3');
-    }
-}
-
-function enrollShift(shift) {
-    state.enrolledShift = shift;
-    renderPhone();
-    showToast(`Inscrito em ${shift}. Horário atualizado!`);
-}
-
-/* ============================================================================
-   7. USABILITY TESTING ENGINE (PILOTO, FINAL, SUS, LOCALSTORAGE, CSV/JSON)
-   ============================================================================ */
-function renderResearcherPanel() {
-    const panel = document.getElementById('researcher-panel');
-    if (state.mode === 'explore') {
-        panel.innerHTML = renderExplorePanel();
-    } else if (state.mode === 'piloto' || state.mode === 'final') {
-        panel.innerHTML = renderTestRunnerPanel();
-    } else {
-        panel.innerHTML = renderResultsDashboard();
-    }
-}
-
-function renderExplorePanel() {
-    return `
-        <div class="space-y-4">
-            <div>
-                <span class="inline-block px-2.5 py-1 rounded-full bg-blue-100 text-brand text-xs font-bold mb-2">Modo Exploração Livre</span>
-                <h2 class="text-lg font-extrabold text-navy">Protótipo Funcional AlunUÉ — Fase 3</h2>
-                <p class="text-sm text-slate-600 mt-1">Explora livremente a aplicação móvel à esquerda (sem back-end, com dados locais simulados) ou inicia uma sessão real de <strong>Teste Piloto</strong> ou <strong>Avaliação Final</strong> para recolher métricas reais para o Relatório da Fase 3.</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                    <h3 class="text-sm font-bold text-navy">1. Teste Piloto (3–4 Alunos)</h3>
-                    <p class="text-xs text-slate-600">Valida a clareza das tarefas (escala 1–5), regista verbalizações <em>Think-Aloud</em> e mede cliques/tempos antes do teste final.</p>
-                    <button onclick="setAppMode('piloto')" class="w-full py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-slate-800 transition">Abrir Teste Piloto</button>
-                </div>
-                <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-2">
-                    <h3 class="text-sm font-bold text-brand">2. Avaliação Final (12 Alunos)</h3>
-                    <p class="text-xs text-slate-600">Mede Taxa de Conclusão (≥ 95%), Regra dos 3 Toques (≤ 3), erros e calcula a pontuação oficial <strong>SUS</strong>.</p>
-                    <button onclick="setAppMode('final')" class="w-full py-2 rounded-xl bg-brand text-white text-xs font-bold hover:bg-blue-600 transition">Abrir Avaliação Final</button>
-                </div>
-            </div>
-            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
-                <strong>Dica para recolha real com colegas:</strong>
-                <p>Publica este ficheiro HTML no GitHub Pages e envia o link com <code>?piloto</code> ou <code>?final</code> aos colegas da UÉ. No final de cada sessão, eles clicam em <strong>Copiar JSON</strong> e enviam-te o texto para importares no separador <strong>Resultados</strong> e exportares o CSV final.</p>
-            </div>
-        </div>
-    `;
-}
-
-function renderTestRunnerPanel() {
-    const isPiloto = state.mode === 'piloto';
-    const s = state.session;
-
-    if (!s.active && !s.finished) {
-        return `
-            <div class="space-y-4">
-                <div>
-                    <span class="inline-block px-2.5 py-1 rounded-full ${isPiloto ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-brand'} text-xs font-bold mb-2">
-                        ${isPiloto ? 'Avaliação Piloto (3–4 Estudantes)' : 'Avaliação Final de Usabilidade (12 Estudantes)'}
-                    </span>
-                    <h2 class="text-lg font-extrabold text-navy">Iniciar Nova Sessão de Teste</h2>
-                    <p class="text-xs text-slate-600 mt-1">O motor de avaliação regista automaticamente os cliques no protótipo, o tempo de cada tarefa (T1, T2, T3) e eventuais desvios.</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        return tabs + list.map(g => `
+            <div class="p-card" style="${g.highlight ? 'border-color:var(--brand);' : ''} display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Identificação do Participante (ex.: P01)</label>
-                        <input id="part-name" type="text" placeholder="Ex.: P01 — João" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <div style="font-size:13px; font-weight:800; color:var(--navy);">${g.name}</div>
+                        <div style="font-size:11px; color:var(--text-light);">${g.status}</div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Perfil / Persona Representada</label>
-                        <select id="part-profile" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                            <option value="andre">1.º Ano Deslocado (André Martins)</option>
-                            <option value="sofia">Trabalhador-Estudante (Sofia Ribeiro)</option>
-                            <option value="beatriz">Estudante de Mestrado (Beatriz Ferreira)</option>
-                        </select>
-                    </div>
+                    <div style="width:42px; height:42px; border-radius:12px; background:var(--navy); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800;">${g.grade}</div>
                 </div>
-                <button onclick="startTestSession()" class="w-full py-3 rounded-2xl bg-brand hover:bg-blue-600 text-white text-sm font-extrabold shadow transition">
-                    Iniciar Sessão e Cronómetro
-                </button>
-            </div>
-        `;
-    }
-
-    if (s.active && s.currentTaskIndex < TEST_TASKS.length) {
-        const task = TEST_TASKS[s.currentTaskIndex];
-        return `
-            <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-full bg-blue-100 text-brand text-xs font-bold">Tarefa ${s.currentTaskIndex + 1} de ${TEST_TASKS.length}</span>
-                    <span class="text-xs font-bold text-slate-500">Participante: ${s.participantName}</span>
-                </div>
-                <div class="p-4 rounded-2xl bg-navy text-white space-y-1.5">
-                    <h3 class="text-sm font-extrabold">${task.title}</h3>
-                    <p class="text-xs text-slate-300">${task.desc}</p>
-                </div>
-
-                <!-- Live Metrics -->
-                <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Tempo</span>
-                        <span id="live-timer" class="text-lg font-extrabold text-navy">0s</span>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Toques (Meta ≤${task.targetTaps})</span>
-                        <span id="live-clicks" class="text-lg font-extrabold text-brand">${s.taskClicks}</span>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Erros/Desvios</span>
-                        <span id="live-errors" class="text-lg font-extrabold text-amber-600">${s.taskErrors}</span>
-                    </div>
-                </div>
-
-                ${isPiloto ? `
-                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
-                        <label class="block text-xs font-bold text-amber-900">Clareza da Tarefa / Interface (1–5) — Piloto</label>
-                        <select id="pilot-clarity" class="w-full px-3 py-1.5 rounded-xl border border-amber-300 text-xs bg-white">
-                            <option value="5">5 — Muito Clara</option>
-                            <option value="4">4 — Clara</option>
-                            <option value="3">3 — Razoável</option>
-                            <option value="2">2 — Confusa</option>
-                            <option value="1">1 — Muito Confusa</option>
-                        </select>
-                        <label class="block text-xs font-bold text-amber-900">Notas Think-Aloud (dúvidas / labels)</label>
-                        <textarea id="pilot-notes" rows="2" placeholder="Ex.: Hesitou ao escolher o slot horário..." class="w-full px-3 py-1.5 rounded-xl border border-amber-300 text-xs bg-white"></textarea>
+                ${g.grade !== '—' ? `
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button onclick="exportGradePdf('${g.name}')" class="p-btn p-btn-soft">Exportar PDF</button>
+                        <button onclick="phone.academicSub='chat'; renderPhoneContent();" class="p-btn p-btn-muted">Mensagens Diretas</button>
                     </div>
                 ` : ''}
-
-                <div class="flex gap-2">
-                    <button onclick="completeCurrentTask(true)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Concluir Tarefa ✓</button>
-                    <button onclick="completeCurrentTask(false)" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">Desistir</button>
-                </div>
             </div>
-        `;
+        `).join('');
     }
 
-    if (s.active && s.currentTaskIndex >= TEST_TASKS.length) {
-        return `
-            <div class="space-y-4">
-                <div>
-                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Tarefas Concluídas · Questionário SUS</span>
-                    <h2 class="text-base font-extrabold text-navy mt-1">Escala de Usabilidade do Sistema (SUS — 1 a 5)</h2>
-                    <p class="text-xs text-slate-500">1 = Discordo Totalmente · 5 = Concordo Totalmente</p>
+    if (phone.academicSub === 'chat') {
+        return tabs + `
+            <div class="p-card" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="border-bottom:1px solid var(--border); padding-bottom:8px;">
+                    <div style="font-size:13px; font-weight:800; color:var(--navy);">Docente — Programação I</div>
+                    <div style="font-size:10px; font-weight:700; color:var(--success);">● Mensagens Diretas</div>
                 </div>
-                <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
-                    ${SUS_QUESTIONS_PT.map((q, idx) => `
-                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span class="text-xs text-navy font-medium">${q}</span>
-                            <div class="flex gap-1 shrink-0">
-                                ${[1,2,3,4,5].map(val => `
-                                    <button onclick="setSusScore(${idx}, ${val})" class="w-7 h-7 rounded-lg text-xs font-bold border transition ${s.susScores[idx]===val ? 'bg-brand text-white border-brand' : 'bg-white text-slate-600 border-slate-300'}">${val}</button>
-                                `).join('')}
-                            </div>
+                <div style="display:flex; flex-direction:column; gap:8px; max-height:175px; overflow-y:auto;">
+                    ${phone.chatMessages.map(m => `
+                        <div style="align-self:${m.sender==='aluno' ? 'flex-end' : 'flex-start'}; max-width:85%; padding:8px 11px; border-radius:14px; font-size:12px; background:${m.sender==='aluno' ? 'var(--brand)' : 'var(--surface-muted)'}; color:${m.sender==='aluno' ? '#FFFFFF' : 'var(--navy)'};">
+                            <div>${escapeHtml(m.text)}</div>
+                            <div style="font-size:9px; opacity:0.75; text-align:right; margin-top:2px;">${m.time}</div>
                         </div>
                     `).join('')}
                 </div>
-                <button onclick="finalizeSession()" class="w-full py-3 rounded-2xl bg-brand hover:bg-blue-600 text-white text-sm font-extrabold shadow transition">
-                    Calcular SUS e Guardar Sessão
-                </button>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button onclick="sendQuickChat('Obrigado pela publicação da nota!')" class="p-badge p-badge-blue" style="cursor:pointer; padding:5px 8px;">"Obrigado pela nota!"</button>
+                    <button onclick="sendQuickChat('Posso marcar revisão de prova?')" class="p-badge p-badge-blue" style="cursor:pointer; padding:5px 8px;">"Marcar revisão?"</button>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <input id="p-chat-input" type="text" class="form-input" style="padding:8px 10px; font-size:12px;" placeholder="Escrever mensagem...">
+                    <button onclick="sendChatInput()" class="p-btn p-btn-brand" style="width:auto; padding:8px 12px;">Enviar</button>
+                </div>
             </div>
         `;
     }
 
-    // Session Finished Summary + 1-click JSON Copy
-    const obj = s.savedSessionObj;
-    return `
-        <div class="space-y-4">
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
-                <span class="text-xs font-bold text-emerald-700 uppercase">Sessão Guardada com Sucesso</span>
-                <h2 class="text-2xl font-extrabold text-navy">Pontuação SUS: ${obj.susScore} / 100</h2>
-                <p class="text-xs text-slate-600">Participante: ${obj.participantName} · Modo: ${obj.mode.toUpperCase()}</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <button onclick="copySessionJson()" class="flex-1 py-2.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-slate-800 transition">Copiar JSON (para enviar ao grupo)</button>
-                <button onclick="setAppMode('resultados')" class="flex-1 py-2.5 rounded-xl bg-brand text-white text-xs font-bold hover:bg-blue-600 transition">Ver Painel de Resultados</button>
-            </div>
-            <button onclick="resetSession()" class="w-full py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">Iniciar Nova Sessão</button>
+    // Turmas
+    return tabs + `
+        <div class="p-card" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:13px; font-weight:800; color:var(--navy);">Inscrição em Turmas</div>
+            <div style="font-size:11px; color:var(--text-light);">Programação I · Atual: <strong>${phone.enrolledShift}</strong></div>
+            ${['TP1 (Ter 10:00)', 'TP2 (Qua 14:00)', 'TP3 (Qui 16:00)'].map(sh => `
+                <button onclick="phone.enrolledShift='${sh}'; renderPhoneContent(); showPhoneToast('Turno atualizado para ${sh}');" class="p-list-btn" style="${phone.enrolledShift===sh ? 'border-color:var(--brand); background:var(--brand-soft);' : ''}">
+                    <span style="font-size:12px; font-weight:700;">${sh}</span>
+                    <span class="p-badge ${phone.enrolledShift===sh ? 'p-badge-blue' : 'p-badge-green'}">${phone.enrolledShift===sh ? 'Inscrito' : 'Livre'}</span>
+                </button>
+            `).join('')}
         </div>
     `;
 }
 
-function startTestSession() {
-    const name = (document.getElementById('part-name')?.value || '').trim() || 'Participante Anónimo';
-    const profile = document.getElementById('part-profile')?.value || 'andre';
+function renderPhoneProfile(prof) {
+    return `
+        <div class="p-card-navy" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+                <span style="font-size:10px; font-weight:700; color:#93C5FD; text-transform:uppercase;">Cartão Digital UÉ · Offline</span>
+                <div style="font-size:15px; font-weight:800; margin-top:4px;">${prof.greetingName}</div>
+                <div style="font-size:11px; color:#CBD5E1;">${phone.lang==='pt' ? prof.rolePT : prof.roleEN}</div>
+                <div style="font-size:11px; color:#94A3B8; margin-top:2px;">N.º ${prof.studentNum}</div>
+            </div>
+            <div style="width:54px; height:54px; background:#FFFFFF; border-radius:10px; padding:4px; flex-shrink:0;">
+                ${renderQrSvg(true)}
+            </div>
+        </div>
 
-    switchPersona(profile);
-    state.activeTab = 'home';
-    state.canteenStep = 1;
-    state.activeVoucher = null;
+        <div class="p-card" style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Saldo Atual UÉ</span>
+            <span style="font-size:16px; font-weight:800; color:var(--navy);">${phone.balance.toFixed(2).replace('.', ',')} €</span>
+        </div>
 
-    state.session = {
-        active: true,
-        participantName: name,
-        participantProfile: profile,
-        currentTaskIndex: 0,
-        taskStartTime: Date.now(),
-        taskClicks: 0,
-        taskErrors: 0,
-        t3PdfDone: false,
-        t3ChatDone: false,
-        taskResults: [],
-        susScores: Array(10).fill(0),
-        finished: false,
-        savedSessionObj: null
+        <div class="p-card" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:11px; font-weight:800; color:var(--text-light); text-transform:uppercase;">Notificações</div>
+            <label style="display:flex; justify-content:space-between; font-size:12px; color:var(--navy);">
+                <span>Aulas canceladas e salas</span>
+                <input type="checkbox" ${phone.notifPrefs.cancelled ? 'checked' : ''} onchange="phone.notifPrefs.cancelled=this.checked">
+            </label>
+            <label style="display:flex; justify-content:space-between; font-size:12px; color:var(--navy);">
+                <span>Alerta 1 semana antes de frequências</span>
+                <input type="checkbox" ${phone.notifPrefs.exam7d ? 'checked' : ''} onchange="phone.notifPrefs.exam7d=this.checked">
+            </label>
+            <label style="display:flex; justify-content:space-between; font-size:12px; color:var(--navy);">
+                <span>Alerta 1 dia antes de frequências</span>
+                <input type="checkbox" ${phone.notifPrefs.exam1d ? 'checked' : ''} onchange="phone.notifPrefs.exam1d=this.checked">
+            </label>
+        </div>
+    `;
+}
+
+/* ============================================================================
+   8. PHONE ACTIONS & AUTOMATIC TASK DETECTION
+   ============================================================================ */
+function openCanteenFromHome() {
+    phone.tab = 'services';
+    phone.servicesSub = 'canteen';
+    phone.canteenStep = 1;
+    renderPhoneContent();
+}
+
+function selectDish(dish) {
+    phone.canteenDish = dish;
+    phone.canteenStep = 2;
+    session.canteenFlowTaps++;
+    renderPhoneContent();
+}
+
+function selectSlot(slot) {
+    phone.canteenSlot = slot;
+    phone.canteenStep = 3;
+    session.canteenFlowTaps++;
+    renderPhoneContent();
+}
+
+function confirmCanteenPay() {
+    session.canteenFlowTaps++;
+    if (phone.canteenPay === 'saldo' && phone.balance >= 2.80) {
+        phone.balance = +(phone.balance - 2.80).toFixed(2);
+    }
+    phone.activeVoucher = {
+        polo: phone.canteenPolo,
+        dish: phone.canteenDish,
+        slot: phone.canteenSlot
     };
+    phone.canteenStep = 4;
+    renderPhoneContent();
+    showPhoneToast('Senha emitida! QR Code guardado offline.');
 
-    clearInterval(timerInterval);
-    timerInterval = setInterval(updateLiveMetricsUI, 500);
-    renderPhone();
-    renderResearcherPanel();
-}
-
-function updateLiveMetricsUI() {
-    if (!state.session.active || !state.session.taskStartTime) return;
-    const sec = Math.floor((Date.now() - state.session.taskStartTime) / 1000);
-    const tEl = document.getElementById('live-timer');
-    const cEl = document.getElementById('live-clicks');
-    const eEl = document.getElementById('live-errors');
-    if (tEl) tEl.textContent = `${sec}s`;
-    if (cEl) cEl.textContent = state.session.taskClicks;
-    if (eEl) eEl.textContent = state.session.taskErrors;
-}
-
-function checkAutoCompleteTask(taskId) {
-    if (!state.session.active || state.session.finished) return;
-    const current = TEST_TASKS[state.session.currentTaskIndex];
-    if (current && current.id === taskId) {
-        if (state.mode === 'final') {
-            setTimeout(() => completeCurrentTask(true), 600);
+    if (session.stage === 'tasks' && TASKS[session.currentTaskIdx].id === 'T1') {
+        if (phone.canteenPolo === 'Verney' && phone.canteenDish === 'Prato de Peixe' && phone.canteenSlot === '12:45 – 13:00') {
+            setTimeout(() => finishTask(true), 700);
         } else {
-            showToast(`Tarefa ${taskId} detetada! Regista a clareza no painel.`);
+            showPhoneToast('Nota: a tarefa pede Cantina Verney, Prato de Peixe, 12:45 – 13:00.');
         }
     }
 }
 
-function completeCurrentTask(completed) {
-    const task = TEST_TASKS[state.session.currentTaskIndex];
-    const durationSec = Math.max(1, Math.round((Date.now() - state.session.taskStartTime) / 1000));
-    const clarity = document.getElementById('pilot-clarity')?.value || null;
-    const notes = document.getElementById('pilot-notes')?.value || '';
+function openCampusMapModal() {
+    openPhoneModal(`
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px; color:var(--navy);">Rota no Campus · Universidade de Évora</strong>
+            <button onclick="closePhoneModal()" style="font-weight:800; color:var(--text-light);">✕</button>
+        </div>
+        <svg viewBox="0 0 300 155" style="width:100%; height:150px; background:#EFF6FF; border-radius:14px; border:1px solid #BFDBFE;">
+            <rect x="16" y="96" width="68" height="36" rx="8" fill="#CBD5E1"/>
+            <text x="50" y="118" font-size="10" font-weight="bold" fill="#0F172A" text-anchor="middle">CES</text>
+            <rect x="188" y="18" width="96" height="44" rx="8" fill="#2563EB"/>
+            <text x="236" y="38" font-size="10" font-weight="bold" fill="#FFFFFF" text-anchor="middle">CLV · Anf. 2</text>
+            <text x="236" y="52" font-size="8" fill="#DBEAFE" text-anchor="middle">Destino</text>
+            <rect x="195" y="102" width="70" height="32" rx="8" fill="#CBD5E1"/>
+            <text x="230" y="122" font-size="10" font-weight="bold" fill="#0F172A" text-anchor="middle">Leões</text>
+            <rect x="16" y="20" width="64" height="30" rx="8" fill="#E2E8F0"/>
+            <text x="48" y="39" font-size="9" font-weight="bold" fill="#475569" text-anchor="middle">Mitra</text>
+            <path d="M 50 96 Q 112 42 188 40" fill="none" stroke="#2563EB" stroke-width="4" stroke-dasharray="6,4"/>
+            <circle cx="50" cy="96" r="5" fill="#0F172A"/>
+        </svg>
+        <div style="font-size:12px; color:var(--text-muted);">
+            <strong>Destino:</strong> Anfiteatro 2 — Colégio Luís António Verney (Piso 1)<br>
+            <strong>Percurso pedonal:</strong> 4 min (320 metros)
+        </div>
+        <button onclick="closePhoneModal()" class="p-btn p-btn-navy">Fechar Mapa</button>
+    `);
 
-    state.session.taskResults.push({
-        id: task.id,
-        completed,
-        clicks: state.session.taskClicks,
-        errors: state.session.taskErrors,
-        durationSec,
-        clarity: clarity ? Number(clarity) : null,
-        notes
-    });
-
-    state.session.currentTaskIndex++;
-    state.session.taskStartTime = Date.now();
-    state.session.taskClicks = 0;
-    state.session.taskErrors = 0;
-
-    if (state.session.currentTaskIndex >= TEST_TASKS.length) {
-        clearInterval(timerInterval);
-    } else {
-        state.activeTab = 'home';
-        renderPhone();
-    }
-    renderResearcherPanel();
-}
-
-function setSusScore(idx, val) {
-    state.session.susScores[idx] = val;
-    renderResearcherPanel();
-}
-
-function finalizeSession() {
-    const scores = state.session.susScores;
-    if (scores.some(v => v === 0)) {
-        showToast('Preenche as 10 perguntas SUS antes de concluir.');
-        return;
-    }
-    // Official Brooke (1996) SUS calculation
-    let sum = 0;
-    scores.forEach((v, i) => {
-        sum += (i % 2 === 0) ? (v - 1) : (5 - v);
-    });
-    const susScore = +(sum * 2.5).toFixed(1);
-
-    const record = {
-        timestamp: new Date().toISOString(),
-        mode: state.mode,
-        participantName: state.session.participantName,
-        participantProfile: state.session.participantProfile,
-        tasks: state.session.taskResults,
-        susScores: scores,
-        susScore
-    };
-
-    const stored = getStoredSessions();
-    stored.push(record);
-    localStorage.setItem('alunue_phase3_sessions', JSON.stringify(stored));
-
-    state.session.active = false;
-    state.session.finished = true;
-    state.session.savedSessionObj = record;
-    renderResearcherPanel();
-}
-
-function resetSession() {
-    state.session.active = false;
-    state.session.finished = false;
-    state.session.savedSessionObj = null;
-    renderResearcherPanel();
-}
-
-function getStoredSessions() {
-    try {
-        return JSON.parse(localStorage.getItem('alunue_phase3_sessions') || '[]');
-    } catch {
-        return [];
+    if (session.stage === 'tasks' && TASKS[session.currentTaskIdx].id === 'T2') {
+        setTimeout(() => {
+            closePhoneModal();
+            finishTask(true);
+        }, 900);
     }
 }
 
-function copyTextToClipboard(text) {
-    const helper = document.getElementById('clipboard-helper');
-    helper.value = text;
-    helper.select();
-    document.execCommand('copy');
-    showToast('Copiado para a área de transferência!');
+function openNotifModal() {
+    openPhoneModal(`
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px; color:var(--navy);">Central de Avisos</strong>
+            <button onclick="closePhoneModal()" style="font-weight:800; color:var(--text-light);">✕</button>
+        </div>
+        <div style="padding:10px; border-radius:12px; background:var(--warning-soft); font-size:12px;">
+            <strong>Sala Alterada (IPM)</strong><br>Anfiteatro 2 — Colégio Luís António Verney.
+        </div>
+        <div style="padding:10px; border-radius:12px; background:var(--brand-soft); font-size:12px;">
+            <strong>Nova Nota (SIIUE)</strong><br>Programação I: 16 valores publicada.
+        </div>
+        <button onclick="closePhoneModal()" class="p-btn p-btn-muted">Fechar</button>
+    `);
 }
 
-function copySessionJson() {
-    if (!state.session.savedSessionObj) return;
-    copyTextToClipboard(JSON.stringify(state.session.savedSessionObj));
+function exportGradePdf(courseName) {
+    showPhoneToast(`Comprovativo PDF de ${courseName} guardado!`);
+    if (session.stage === 'tasks' && TASKS[session.currentTaskIdx].id === 'T3' && courseName === 'Programação I') {
+        session.t3PdfDone = true;
+        checkT3Completion();
+    }
+}
+
+function sendQuickChat(text) {
+    phone.chatMessages.push({ sender: 'aluno', text, time: '09:42' });
+    renderPhoneContent();
+    showPhoneToast('Mensagem enviada ao docente!');
+    if (session.stage === 'tasks' && TASKS[session.currentTaskIdx].id === 'T3') {
+        session.t3MsgDone = true;
+        checkT3Completion();
+    }
+}
+
+function sendChatInput() {
+    const inp = document.getElementById('p-chat-input');
+    const txt = (inp?.value || '').trim();
+    if (!txt) return;
+    sendQuickChat(txt);
+}
+
+function checkT3Completion() {
+    if (session.t3PdfDone && session.t3MsgDone) {
+        setTimeout(() => finishTask(true), 650);
+    }
+}
+
+function openPhoneModal(html) {
+    document.getElementById('phone-modal-box').innerHTML = html;
+    document.getElementById('phone-modal').classList.add('open');
+}
+
+function closePhoneModal() {
+    const m = document.getElementById('phone-modal');
+    if (m) m.classList.remove('open');
+}
+
+function showPhoneToast(msg) {
+    const t = document.getElementById('phone-toast');
+    const txt = document.getElementById('phone-toast-text');
+    if (!t || !txt) return;
+    txt.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._pToast);
+    window._pToast = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function hidePhoneToast() {
+    const t = document.getElementById('phone-toast');
+    if (t) t.classList.remove('show');
+}
+
+function renderQrSvg(mini) {
+    const size = mini ? 'width:100%; height:100%;' : 'width:132px; height:132px; border:2px solid #0F172A; border-radius:14px; padding:8px; background:#FFFFFF;';
+    return `
+        <svg viewBox="0 0 120 120" style="${size}" role="img" aria-label="QR Code Offline">
+            <rect x="6" y="6" width="32" height="32" fill="none" stroke="#0F172A" stroke-width="6"/>
+            <rect x="15" y="15" width="14" height="14" fill="#0F172A"/>
+            <rect x="82" y="6" width="32" height="32" fill="none" stroke="#0F172A" stroke-width="6"/>
+            <rect x="91" y="15" width="14" height="14" fill="#0F172A"/>
+            <rect x="6" y="82" width="32" height="32" fill="none" stroke="#0F172A" stroke-width="6"/>
+            <rect x="15" y="91" width="14" height="14" fill="#0F172A"/>
+            <rect x="48" y="10" width="10" height="10" fill="#0F172A"/>
+            <rect x="64" y="10" width="10" height="10" fill="#0F172A"/>
+            <rect x="48" y="28" width="16" height="10" fill="#0F172A"/>
+            <rect x="12" y="50" width="16" height="10" fill="#0F172A"/>
+            <rect x="36" y="50" width="22" height="10" fill="#0F172A"/>
+            <rect x="66" y="50" width="10" height="24" fill="#0F172A"/>
+            <rect x="86" y="50" width="22" height="10" fill="#0F172A"/>
+            <rect x="20" y="68" width="14" height="10" fill="#0F172A"/>
+            <rect x="46" y="68" width="12" height="18" fill="#0F172A"/>
+            <rect x="86" y="68" width="14" height="12" fill="#0F172A"/>
+            <rect x="48" y="94" width="22" height="10" fill="#0F172A"/>
+            <rect x="80" y="90" width="26" height="14" fill="#0F172A"/>
+        </svg>
+    `;
 }
 
 /* ============================================================================
-   8. RESEARCHER RESULTS DASHBOARD (AGGREGATION + JSON IMPORT + CSV EXPORT)
+   9. PRIVATE RESEARCHER PANEL (?resultados ONLY)
    ============================================================================ */
-function renderResultsDashboard() {
-    const sessions = getStoredSessions();
-    const total = sessions.length;
+function getStoredSessions() {
+    try { return JSON.parse(localStorage.getItem('alunue_fase3_results') || '[]'); }
+    catch { return []; }
+}
 
-    let totalTasks = 0, completedTasks = 0, t1ClicksSum = 0, t1Count = 0, totalErrors = 0, susSum = 0;
+function saveToLocalStorage(record) {
+    const list = getStoredSessions();
+    list.push(record);
+    localStorage.setItem('alunue_fase3_results', JSON.stringify(list));
+}
+
+function computeStats(sessions) {
+    const pilotoCount = sessions.filter(s => s.mode === 'piloto').length;
+    const finalCount = sessions.filter(s => s.mode === 'final').length;
+    let totalTasks = 0, completedTasks = 0, totalErrors = 0, susSum = 0;
+    let t1Clicks = 0, t1Count = 0;
+    let timeSums = { T1: 0, T2: 0, T3: 0 }, timeCounts = { T1: 0, T2: 0, T3: 0 };
+
     sessions.forEach(s => {
-        susSum += s.susScore;
+        susSum += Number(s.susScore || 0);
         (s.tasks || []).forEach(t => {
             totalTasks++;
             if (t.completed) completedTasks++;
-            totalErrors += t.errors;
-            if (t.id === 'T1') { t1ClicksSum += t.clicks; t1Count++; }
+            totalErrors += Number(t.errors || 0);
+            if (t.id === 'T1') { t1Clicks += Number(t.clicks || 0); t1Count++; }
+            if (timeSums[t.id] !== undefined) {
+                timeSums[t.id] += Number(t.timeSec || 0);
+                timeCounts[t.id]++;
+            }
         });
     });
 
-    const completionRate = totalTasks ? ((completedTasks / totalTasks) * 100).toFixed(1) : '0.0';
-    const avgT1Clicks = t1Count ? (t1ClicksSum / t1Count).toFixed(1) : '0.0';
-    const avgSus = total ? (susSum / total).toFixed(1) : '0.0';
-    const avgErrors = total ? (totalErrors / total).toFixed(2) : '0.00';
+    return {
+        total: sessions.length,
+        pilotoCount,
+        finalCount,
+        completionRate: totalTasks ? ((completedTasks / totalTasks) * 100).toFixed(1) : '0.0',
+        avgT1Clicks: t1Count ? (t1Clicks / t1Count).toFixed(1) : '0.0',
+        avgTimeT1: timeCounts.T1 ? (timeSums.T1 / timeCounts.T1).toFixed(1) : '0.0',
+        avgTimeT2: timeCounts.T2 ? (timeSums.T2 / timeCounts.T2).toFixed(1) : '0.0',
+        avgTimeT3: timeCounts.T3 ? (timeSums.T3 / timeCounts.T3).toFixed(1) : '0.0',
+        avgErrors: sessions.length ? (totalErrors / sessions.length).toFixed(2) : '0.00',
+        avgSus: sessions.length ? (susSum / sessions.length).toFixed(1) : '0.0'
+    };
+}
+
+function renderResultsPanel() {
+    const sessions = getStoredSessions();
+    const st = computeStats(sessions);
 
     return `
-        <div class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
                 <div>
-                    <h2 class="text-lg font-extrabold text-navy">Painel de Resultados — Fase 3</h2>
-                    <p class="text-xs text-slate-500">Sessões agregadas (localStorage + importações): <strong>${total}</strong></p>
+                    <span class="section-tag">Área Privada (?resultados)</span>
+                    <h1 class="card-title">Painel de Resultados — Projeto AlunUÉ (Fase 3)</h1>
+                    <p class="card-subtitle">Total: <strong>${st.total}</strong> sessões (${st.pilotoCount} Piloto · ${st.finalCount} Avaliação Final)</p>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="exportResultsCsv()" class="px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-bold hover:bg-blue-600 transition">Exportar CSV (Excel)</button>
-                    <button onclick="clearAllSessions()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 transition">Limpar</button>
-                </div>
-            </div>
-
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Conclusão (≥95%)</span>
-                    <span class="text-lg font-extrabold text-navy">${completionRate}%</span>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Toques T1 (≤3)</span>
-                    <span class="text-lg font-extrabold text-brand">${avgT1Clicks}</span>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Média SUS (≥65)</span>
-                    <span class="text-lg font-extrabold text-emerald-700">${avgSus}</span>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Erros / Sessão</span>
-                    <span class="text-lg font-extrabold text-amber-600">${avgErrors}</span>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button onclick="exportAllCsv()" class="btn btn-primary btn-sm">Exportar Tudo para CSV</button>
+                    <button onclick="copyStatsSummary()" class="btn btn-navy btn-sm">Copiar Resumo Estatístico</button>
+                    <button onclick="clearStoredResults()" class="btn btn-ghost btn-sm" style="color:var(--danger);">Limpar</button>
                 </div>
             </div>
 
-            <!-- Import Classmate JSON -->
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <label class="block text-xs font-bold text-navy">Importar JSON de Colega (colar resultado enviado):</label>
-                <div class="flex gap-2">
-                    <input id="import-json-input" type="text" placeholder='{"timestamp":"...","participantName":"..."}' class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
-                    <button onclick="importSessionJson()" class="px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-slate-800 transition">Importar</button>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Taxa de Conclusão</div>
+                    <div class="kpi-val">${st.completionRate}%</div>
+                    <div class="kpi-meta">Meta: ≥ 95%</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Média Toques (T1)</div>
+                    <div class="kpi-val">${st.avgT1Clicks}</div>
+                    <div class="kpi-meta">Meta: ≤ 3 toques</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Pontuação SUS Média</div>
+                    <div class="kpi-val" style="color:var(--brand);">${st.avgSus}</div>
+                    <div class="kpi-meta">Meta: ≥ 65 / 100</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Erros / Sessão</div>
+                    <div class="kpi-val">${st.avgErrors}</div>
+                    <div class="kpi-meta">T1: ${st.avgTimeT1}s · T2: ${st.avgTimeT2}s · T3: ${st.avgTimeT3}s</div>
                 </div>
             </div>
 
-            <!-- Sessions Table -->
-            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-navy text-white">
+            <div class="info-box" style="margin-top:16px;">
+                <label class="form-label" for="json-paste-area">Colar JSON(s) recebidos dos colegas (um ou vários de seguida):</label>
+                <textarea id="json-paste-area" rows="3" class="form-textarea" placeholder='{"mode":"piloto","participantId":"P1",...}'></textarea>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center;">
+                    <button onclick="importPastedJsons()" class="btn btn-navy btn-sm">Importar JSON(s)</button>
+                    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                        Carregar ficheiros .json
+                        <input type="file" accept=".json" multiple onchange="importJsonFiles(event)" class="hidden">
+                    </label>
+                    <span id="import-status" style="font-size:12px; font-weight:600; color:var(--success);"></span>
+                </div>
+            </div>
+
+            <div class="data-table-wrap">
+                <table class="res-table">
+                    <thead>
                         <tr>
-                            <th class="p-2.5">Participante</th>
-                            <th class="p-2.5">Modo</th>
-                            <th class="p-2.5">Perfil</th>
-                            <th class="p-2.5">Toques T1</th>
-                            <th class="p-2.5">SUS</th>
+                            <th>ID</th>
+                            <th>Modo</th>
+                            <th>Perfil</th>
+                            <th>Conclusão</th>
+                            <th>Toques T1</th>
+                            <th>Erros</th>
+                            <th>SUS</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-200">
-                        ${total === 0 ? `<tr><td colspan="5" class="p-4 text-center text-slate-400">Ainda sem sessões registadas. Inicia um Teste Piloto ou Avaliação Final.</td></tr>` :
+                    <tbody>
+                        ${sessions.length === 0 ? `<tr><td colspan="7" style="text-align:center; color:var(--text-light); padding:18px;">Sem sessões importadas. Cola os JSONs dos colegas acima.</td></tr>` :
                         sessions.map(s => {
+                            const done = (s.tasks || []).filter(t => t.completed).length;
                             const t1 = (s.tasks || []).find(t => t.id === 'T1');
+                            const errs = (s.tasks || []).reduce((a, b) => a + Number(b.errors || 0), 0);
                             return `
-                                <tr class="bg-white">
-                                    <td class="p-2.5 font-bold text-navy">${s.participantName}</td>
-                                    <td class="p-2.5 uppercase text-[10px] font-bold">${s.mode}</td>
-                                    <td class="p-2.5">${PERSONAS[s.participantProfile]?.name || s.participantProfile}</td>
-                                    <td class="p-2.5">${t1 ? t1.clicks : '-'}</td>
-                                    <td class="p-2.5 font-extrabold text-brand">${s.susScore}</td>
+                                <tr>
+                                    <td><strong>${escapeHtml(s.participantId)}</strong></td>
+                                    <td style="text-transform:uppercase; font-weight:700;">${escapeHtml(s.mode)}</td>
+                                    <td>${escapeHtml(s.profile)}</td>
+                                    <td>${done}/${(s.tasks || []).length}</td>
+                                    <td>${t1 ? t1.clicks : '-'}</td>
+                                    <td>${errs}</td>
+                                    <td><strong>${s.susScore}</strong></td>
                                 </tr>
                             `;
                         }).join('')}
                     </tbody>
                 </table>
             </div>
+
+            <div style="margin-top:20px;">
+                <h3 style="font-size:14px; font-weight:800; color:var(--navy); margin-bottom:8px;">Feedback Qualitativo Recolhido</h3>
+                ${renderQualitativeList(sessions)}
+            </div>
         </div>
     `;
 }
 
-function importSessionJson() {
-    const input = document.getElementById('import-json-input');
-    try {
-        const obj = JSON.parse(input.value.trim());
-        if (!obj.participantName || typeof obj.susScore !== 'number') throw new Error('Formato inválido');
-        const stored = getStoredSessions();
-        stored.push(obj);
-        localStorage.setItem('alunue_phase3_sessions', JSON.stringify(stored));
-        input.value = '';
-        showToast('Sessão importada com sucesso!');
-        renderResearcherPanel();
-    } catch {
-        showToast('JSON inválido. Verifica o texto colado.');
+function renderQualitativeList(sessions) {
+    const items = [];
+    sessions.forEach(s => {
+        if (s.pilotFeedback && (s.pilotFeedback.difficulties || s.pilotFeedback.suggestions)) {
+            items.push(`<div class="sus-item"><strong>${escapeHtml(s.participantId)} (${s.mode})</strong> · Clareza Instruções: ${s.pilotFeedback.instructionsClarity}/5 · Labels: ${s.pilotFeedback.labelsClarity}/5<br><em>Dificuldades:</em> ${escapeHtml(s.pilotFeedback.difficulties || '—')}<br><em>Sugestões:</em> ${escapeHtml(s.pilotFeedback.suggestions || '—')}</div>`);
+        }
+        (s.tasks || []).forEach(t => {
+            if (t.note) items.push(`<div class="sus-item"><strong>${escapeHtml(s.participantId)} · ${t.id}</strong> (Clareza ${t.clarityRating}/5): ${escapeHtml(t.note)}</div>`);
+        });
+    });
+    return items.length ? items.join('') : '<p style="font-size:12px; color:var(--text-light);">Ainda sem comentários qualitativos registados.</p>';
+}
+
+function parseMultipleJsonObjects(raw) {
+    const results = [];
+    let depth = 0, start = -1, inStr = false, esc = false;
+    for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (inStr) {
+            if (esc) { esc = false; }
+            else if (ch === '\\') { esc = true; }
+            else if (ch === '"') { inStr = false; }
+            continue;
+        }
+        if (ch === '"') { inStr = true; continue; }
+        if (ch === '{') {
+            if (depth === 0) start = i;
+            depth++;
+        } else if (ch === '}') {
+            depth--;
+            if (depth === 0 && start !== -1) {
+                try {
+                    const obj = JSON.parse(raw.slice(start, i + 1));
+                    if (obj && obj.participantId && typeof obj.susScore === 'number') results.push(obj);
+                } catch {}
+                start = -1;
+            }
+        }
     }
+    return results;
 }
 
-function clearAllSessions() {
-    localStorage.removeItem('alunue_phase3_sessions');
-    renderResearcherPanel();
-    showToast('Registos locais limpos.');
-}
-
-function exportResultsCsv() {
-    const sessions = getStoredSessions();
-    if (!sessions.length) {
-        showToast('Sem dados para exportar.');
+function importPastedJsons() {
+    const area = document.getElementById('json-paste-area');
+    const parsed = parseMultipleJsonObjects(area.value || '');
+    if (!parsed.length) {
+        document.getElementById('import-status').textContent = 'Nenhum JSON válido encontrado.';
+        document.getElementById('import-status').style.color = 'var(--danger)';
         return;
     }
-    const headers = ['Timestamp', 'Modo', 'Participante', 'Perfil', 'T1_Concluida', 'T1_Toques', 'T1_Seg', 'T2_Concluida', 'T2_Toques', 'T2_Seg', 'T3_Concluida', 'T3_Toques', 'T3_Seg', 'SUS'];
+    const stored = getStoredSessions();
+    parsed.forEach(p => stored.push(p));
+    localStorage.setItem('alunue_fase3_results', JSON.stringify(stored));
+    renderWorkspace();
+    const stEl = document.getElementById('import-status');
+    if (stEl) stEl.textContent = `${parsed.length} sessão(ões) importada(s)!`;
+}
+
+function importJsonFiles(ev) {
+    const files = Array.from(ev.target.files || []);
+    if (!files.length) return;
+    let loaded = 0;
+    const stored = getStoredSessions();
+    Promise.all(files.map(f => f.text().then(txt => {
+        parseMultipleJsonObjects(txt).forEach(obj => { stored.push(obj); loaded++; });
+    }))).then(() => {
+        localStorage.setItem('alunue_fase3_results', JSON.stringify(stored));
+        renderWorkspace();
+        const stEl = document.getElementById('import-status');
+        if (stEl) stEl.textContent = `${loaded} ficheiro(s) importado(s)!`;
+    });
+}
+
+function exportAllCsv() {
+    const sessions = getStoredSessions();
+    if (!sessions.length) return;
+    const headers = ['Timestamp','Modo','ParticipantID','Perfil','T1_OK','T1_Toques','T1_Seg','T1_Erros','T2_OK','T2_Toques','T2_Seg','T2_Erros','T3_OK','T3_Toques','T3_Seg','T3_Erros','SUS'];
     const rows = sessions.map(s => {
-        const getT = id => (s.tasks || []).find(t => t.id === id) || {};
-        const t1 = getT('T1'), t2 = getT('T2'), t3 = getT('T3');
+        const g = id => (s.tasks || []).find(t => t.id === id) || {};
+        const t1 = g('T1'), t2 = g('T2'), t3 = g('T3');
         return [
-            s.timestamp, s.mode, `"${s.participantName}"`, s.participantProfile,
-            t1.completed ?? '', t1.clicks ?? '', t1.durationSec ?? '',
-            t2.completed ?? '', t2.clicks ?? '', t2.durationSec ?? '',
-            t3.completed ?? '', t3.clicks ?? '', t3.durationSec ?? '',
+            s.timestamp, s.mode, `"${s.participantId}"`, `"${s.profile}"`,
+            t1.completed ?? '', t1.clicks ?? '', t1.timeSec ?? '', t1.errors ?? '',
+            t2.completed ?? '', t2.clicks ?? '', t2.timeSec ?? '', t2.errors ?? '',
+            t3.completed ?? '', t3.clicks ?? '', t3.timeSec ?? '', t3.errors ?? '',
             s.susScore
         ].join(',');
     });
-    const csv = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'alunue_avaliacao_fase3.csv';
+    a.download = 'alunue_fase3_resultados.csv';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('CSV exportado para Excel!');
 }
 
-window.onload = initApp;
+function copyStatsSummary() {
+    const st = computeStats(getStoredSessions());
+    const txt = `Resumo Estatístico AlunUÉ (Fase 3)\nSessões: ${st.total} (Piloto: ${st.pilotoCount} | Final: ${st.finalCount})\nTaxa de Conclusão: ${st.completionRate}% (Meta >= 95%)\nMédia Toques T1: ${st.avgT1Clicks} (Meta <= 3)\nTempos Médios: T1=${st.avgTimeT1}s | T2=${st.avgTimeT2}s | T3=${st.avgTimeT3}s\nErros/Sessão: ${st.avgErrors}\nPontuação SUS Média: ${st.avgSus}/100 (Meta >= 65)`;
+    copyText(txt);
+    const stEl = document.getElementById('import-status');
+    if (stEl) stEl.textContent = 'Resumo estatístico copiado!';
+}
+
+function clearStoredResults() {
+    localStorage.removeItem('alunue_fase3_results');
+    renderWorkspace();
+}
+
+/* ============================================================================
+   10. UTILITIES
+   ============================================================================ */
+function copyText(text) {
+    const el = document.getElementById('copy-helper');
+    el.value = text;
+    el.select();
+    document.execCommand('copy');
+}
+
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+
+window.onload = init;
 </script>
 </body>
 </html>
